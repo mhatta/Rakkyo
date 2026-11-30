@@ -242,6 +242,8 @@
     <string name="notification_paused_text">The ports are kept so that no other app can take them</string>
     <string name="setting_keep_ports">Keep the ports while disconnected</string>
     <string name="setting_keep_ports_summary">Disconnecting pauses: connections are refused, and no other app can take the ports and receive what your apps send to the proxy. The notification stays.</string>
+    <string name="update_required_title">Please update Rakkyo</string>
+    <string name="update_required_text">The Tor network now requires something this version does not support (%s). Connections may stop working; install the latest version.</string>
     <string name="leak_title">An app looks up host names outside Tor</string>
     <string name="leak_no_profile">without a password</string>
     <string name="leak_app_count">%1$s (%2$d)</string>

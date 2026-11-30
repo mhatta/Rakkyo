@@ -655,6 +655,21 @@ final class TorController {
         return c == null ? null : c.getProxyStatistics();
     }
 
+    /**
+     * The protocols the network now requires of clients and this Orchid
+     * lacks, as "Name=versions ...", or null when none are missing or no
+     * client runs.  Tor clients that miss one refuse to run; Rakkyo keeps
+     * going but tells the user to update.  Cheap; any thread.
+     */
+    String missingRequiredProtocols() {
+        final TorClient c = client;
+        if (c == null) {
+            return null;
+        }
+        final com.subgraph.orchid.data.ProtocolVersions missing = c.getMissingRequiredProtocols();
+        return missing.isEmpty() ? null : missing.toProtocolString();
+    }
+
     /** Bytes sent and received, or null when no client runs.  Cheap; any thread. */
     TrafficInfo traffic() {
         final TorClient c = client;

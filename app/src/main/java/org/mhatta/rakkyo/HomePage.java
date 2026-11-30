@@ -55,6 +55,8 @@ final class HomePage extends MainActivity.Page {
     private final View passwordCopy;
     private final View actions;
     private final View leakCard;
+    private final View updateCard;
+    private final TextView updateText;
     private final TextView leakText;
     private long shownLeaks = -1;
     private final View newIdentityButton;
@@ -103,6 +105,8 @@ final class HomePage extends MainActivity.Page {
         passwordCopy = find(R.id.password_copy);
         actions = find(R.id.actions);
         leakCard = find(R.id.leak_card);
+        updateCard = find(R.id.update_card);
+        updateText = find(R.id.update_text);
         leakText = find(R.id.leak_text);
         newIdentityButton = find(R.id.new_identity_button);
 
@@ -193,6 +197,7 @@ final class HomePage extends MainActivity.Page {
         UiUtil.show(traffic, running);
         if (!running) {
             UiUtil.show(leakCard, false);
+            UiUtil.show(updateCard, false);
             shownLeaks = -1;
         }
         powerButton.setEnabled(s.state != TorController.State.STOPPING);
@@ -372,10 +377,19 @@ final class HomePage extends MainActivity.Page {
         }
         renderCircuitChip();
         renderLeaks(AddressOnly.of(controller.statistics()));
+        renderMissingProtocols(controller.missingRequiredProtocols());
         final long now = System.currentTimeMillis();
         if (shown && now - lastCircuitQuery >= CIRCUITS_INTERVAL) {
             lastCircuitQuery = now;
             controller.circuits(this::countExitCircuits);
+        }
+    }
+
+    /* The network requires protocols this version lacks: time to update. */
+    private void renderMissingProtocols(String missing) {
+        UiUtil.show(updateCard, missing != null);
+        if (missing != null) {
+            updateText.setText(activity.getString(R.string.update_required_text, missing));
         }
     }
 
