@@ -1,5 +1,40 @@
 # Changelog
 
+## 1.2.0 (unreleased)
+
+With Orchid 2.11.0.
+
+### Orchid 2.11.0
+
+- Congestion control is negotiated with every hop, as Tor 0.4.9.12 does,
+  and also with onion services that offer it (proposal 324).  A consensus
+  can no longer turn it off.
+- An exit or onion service that keeps sending after being told to stop
+  (XOFF) can no longer fill the phone's memory: Orchid bounds what apps
+  have not read yet, and closes the circuit that sends too much.
+- When an app reads again, the XON tells the other end how fast it reads,
+  as Tor does, instead of 0.
+- The ntor-v3 handshake no longer keeps its secret in memory afterwards.
+
+### Apps
+
+- Making a new password for an app, or deleting its profile, now also
+  closes the connections the app opened with the old password.  Turning
+  passwords on closes the connections made without one.
+- Settings › Apps › (an app) › "New identity for this app" gives only that
+  app new circuits; the other apps keep theirs.
+
+### Updates
+
+- If the Tor network starts requiring something this version does not
+  support, Home says so and asks you to update, instead of connections just
+  failing.
+
+### Bridges
+
+- The message for obfs4, Snowflake and WebTunnel bridge lines says what to
+  use instead (plain bridges, or Tor Browser or Orbot).
+
 ## 1.1.1 (2026-11-24)
 
 - The release APK is built with R8, which removes the code and resources

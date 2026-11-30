@@ -1,0 +1,1 @@
+With Orchid 2.11.0: congestion control with every hop and with onion services, and a bound on unread data. New password or deleted profile: the app's open connections are closed. New identity for a single app. Home asks you to update if the Tor network requires something this version lacks.
