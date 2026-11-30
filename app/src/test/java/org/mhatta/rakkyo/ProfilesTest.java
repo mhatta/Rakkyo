@@ -83,4 +83,23 @@ public class ProfilesTest {
         assertEquals("[Firefox, メッセンジャー]", map.keySet().toString());
         assertEquals(list.get(0).password, map.get("Firefox"));
     }
+
+    @Test
+    public void testToDisconnect() {
+        final java.util.Map<String, String> before = new java.util.LinkedHashMap<String, String>();
+        before.put("Browser", "a");
+        before.put("Mail", "b");
+        before.put("Chat", "c");
+        final java.util.Map<String, String> after = new java.util.LinkedHashMap<String, String>();
+        after.put("Browser", "a");
+        after.put("Mail", "new");
+        assertEquals(java.util.Arrays.asList("Mail", "Chat"), Profiles.toDisconnect(before, after));
+        assertTrue(Profiles.toDisconnect(after, after).isEmpty());
+        // Passwords turned on: the connections made without one
+        assertEquals(java.util.Collections.singletonList(""),
+                Profiles.toDisconnect(java.util.Collections.<String, String>emptyMap(), after));
+        // Turned off: nothing to cut, every connection is allowed
+        assertTrue(Profiles.toDisconnect(java.util.Collections.<String, String>emptyMap(),
+                java.util.Collections.<String, String>emptyMap()).isEmpty());
+    }
 }

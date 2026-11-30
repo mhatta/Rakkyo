@@ -134,4 +134,25 @@ final class Profiles {
         }
         return Collections.unmodifiableMap(map);
     }
+
+    /**
+     * The profiles whose open connections must be closed when the
+     * passwords change from <code>before</code> to <code>after</code>:
+     * those removed and those with a new password, since Orchid checks a
+     * password only when a connection opens.  When passwords become
+     * required, the connections made without one (the empty name, Orchid's
+     * ProxyStatistics.NO_PROFILE) too.
+     */
+    static List<String> toDisconnect(Map<String, String> before, Map<String, String> after) {
+        final List<String> names = new ArrayList<String>();
+        if (before.isEmpty() && !after.isEmpty()) {
+            names.add("");
+        }
+        for (Map.Entry<String, String> e : before.entrySet()) {
+            if (!e.getValue().equals(after.get(e.getKey()))) {
+                names.add(e.getKey());
+            }
+        }
+        return names;
+    }
 }

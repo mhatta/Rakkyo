@@ -212,10 +212,12 @@
     <string name="profile_name_invalid">The name cannot contain control characters.</string>
     <string name="profile_added">Password for %s copied. Paste it into the app\'s proxy settings, with any user name.</string>
     <string name="profile_copy">Copy the password</string>
+    <string name="profile_new_identity">New identity for this app</string>
+    <string name="profile_new_identity_done">%s will use new circuits from now on</string>
     <string name="profile_renew">Make a new password</string>
-    <string name="profile_renew_message">%s can no longer connect with its current password until it is given the new one.</string>
+    <string name="profile_renew_message">%s can no longer connect with its current password until it is given the new one. Its open connections are closed.</string>
     <string name="profile_delete">Delete</string>
-    <string name="profile_delete_message">%s can no longer connect.</string>
+    <string name="profile_delete_message">%s can no longer connect. Its open connections are closed.</string>
     <string name="no_password_title">Turn off the password?</string>
     <string name="no_password_message">Every app on this device, including ones you did not set up, will be able to use the proxy and its circuits, and to tell that you use Tor. Turn it off only if an app you need cannot send a password, such as the Wi-Fi proxy setting.</string>
     <string name="no_password_confirm">Turn off</string>

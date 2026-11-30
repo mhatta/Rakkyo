@@ -273,7 +273,7 @@ final class SettingsPage extends MainActivity.Page {
         }
     }
 
-    /* One profile: copy its password, make a new one, or delete it. */
+    /* One profile: copy its password, a new identity, make a new password, or delete it. */
     private void showProfile(final String name) {
         final Profiles.Profile p = Profiles.find(prefs.getProfiles(), name);
         if (p == null) {
@@ -282,6 +282,7 @@ final class SettingsPage extends MainActivity.Page {
         }
         final String[] items = {
             activity.getString(R.string.profile_copy),
+            activity.getString(R.string.profile_new_identity),
             activity.getString(R.string.profile_renew),
             activity.getString(R.string.profile_delete),
         };
@@ -293,6 +294,13 @@ final class SettingsPage extends MainActivity.Page {
                         UiUtil.copy(activity, activity.getString(R.string.clip_label_password), p.password, true);
                         break;
                     case 1:
+                        TorController.get(activity).newIdentity(p.name, retired -> Toast.makeText(activity,
+                                (retired == null || retired < 0)
+                                        ? activity.getString(R.string.new_identity_not_running)
+                                        : activity.getString(R.string.profile_new_identity_done, p.name),
+                                Toast.LENGTH_SHORT).show());
+                        break;
+                    case 2:
                         confirm(R.string.profile_renew, activity.getString(R.string.profile_renew_message, p.name), () -> {
                             prefs.renewPassword(p.name);
                             refresh();

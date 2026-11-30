@@ -492,9 +492,12 @@ final class TorController {
     /**
      * Apply the current settings to the running client, where it can take
      * them without a restart: the passwords (profiles), the isolation by
-     * destination and SafeSocks, which Orchid reads for each new request.  Connections
-     * already open stay as they are.  The rest (ports, bridges) waits for
-     * the next connection; {@link #needsRestart} says whether there is any.
+     * destination and SafeSocks, which Orchid reads for each new request.
+     * The connections of a profile that was removed or given a new
+     * password are closed (Orchid 2.11.0), since its old password would
+     * otherwise keep them open; others stay as they are.  The rest (ports,
+     * bridges) waits for the next connection; {@link #needsRestart} says
+     * whether there is any.
      */
     void applySettings() {
         control.execute(new Runnable() {
@@ -522,6 +525,13 @@ final class TorController {
                 config.setSocksPasswords(now.passwords);
                 config.setIsolateDestAddr(now.isolateDest);
                 config.setSafeSocks(now.safeSocks);
+                int closed = 0;
+                for (String profile : Profiles.toDisconnect(old.passwords, now.passwords)) {
+                    closed += c.closeProxyConnections(profile);
+                }
+                if (closed > 0) {
+                    Log.i(TAG, "Closed " + closed + " connections made with a password that is no longer valid");
+                }
                 setStatus(new Status(s.state, s.percent, s.dormant, s.failure, s.failedPort,
                         new Prefs.Snapshot(old.socksPort, old.httpPort, now.passwords, now.isolateDest,
                                 now.safeSocks, old.useBridges, old.bridges)));
@@ -611,6 +621,24 @@ final class TorController {
                 long result = -1;
                 if (c != null && status.state == State.RUNNING) {
                     result = c.newIdentity();
+                }
+                post(callback, result);
+            }
+        });
+    }
+
+    /**
+     * A new identity for one app's profile: the circuits its connections
+     * used take no new connections; other apps keep theirs.  The callback
+     * gets the number of circuits retired, or -1 if Orchid is not running.
+     */
+    void newIdentity(final String profile, final Callback<Integer> callback) {
+        control.execute(new Runnable() {
+            public void run() {
+                final TorClient c = client;
+                int result = -1;
+                if (c != null && status.state == State.RUNNING) {
+                    result = c.newIdentity(profile);
                 }
                 post(callback, result);
             }
