@@ -45,7 +45,7 @@ Requirements: JDK 17 or later, and the Android SDK (Android Studio, or
 ./gradlew lintDebug                # also fails on a missing translation
 ```
 
-Rakkyo depends on `org.mhatta:orchid:2.9.0` from Maven Central.  To build
+Rakkyo depends on `org.mhatta:orchid:2.11.0` from Maven Central.  To build
 against a local checkout of Orchid instead (to change both at once):
 
 ```sh
@@ -99,7 +99,7 @@ dce02131fc9e7ba250380fbd477211d169fe756f22740aa6e8f43a2ee7dbd2db
 ```
 
 ```sh
-apksigner verify --print-certs Rakkyo-1.1.0.apk   # "certificate SHA-256 digest"
+apksigner verify --print-certs Rakkyo-1.2.0.apk   # "certificate SHA-256 digest"
 sha256sum -c SHA256SUMS && gpg --verify SHA256SUMS.asc SHA256SUMS
 ```
 
