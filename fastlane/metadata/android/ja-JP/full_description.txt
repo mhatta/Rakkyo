@@ -11,7 +11,7 @@
 <li>新しいID：それ以降の接続には新しい回路を使います</li>
 <li>使っている回路と、各リレーの国を表示します。国の判定データはアプリに同梱し、端末の中だけで使います</li>
 <li>使っていない間は休止して電池を節約します</li>
-<li>通常のブリッジに対応（Pluggable Transport はまだ使えません）</li>
+<li>通常のブリッジに対応（obfs4・Snowflake・WebTunnel などの Pluggable Transport はまだ使えません。それしか通らない環境では Tor Browser や Orbot をお使いください）</li>
 <li>日本語と英語</li>
 </ul>
 

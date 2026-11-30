@@ -144,7 +144,7 @@
     <string name="bridge_dialog_title">Bridges</string>
     <string name="bridge_dialog_message">One per line: ADDRESS:PORT and, if you have it, the fingerprint. Only plain bridges work for now: obfs4, Snowflake and WebTunnel are not supported yet.</string>
     <string name="bridge_error_malformed">Line %d is not ADDRESS:PORT [FINGERPRINT].</string>
-    <string name="bridge_error_transport">Line %d is a pluggable transport, which is not supported yet.</string>
+    <string name="bridge_error_transport">Line %d uses a pluggable transport (obfs4, Snowflake, WebTunnel…), which Rakkyo cannot use yet. Ask for plain bridges, or use Tor Browser or Orbot where only those get through.</string>
     <string name="bridge_error_ipv6">Line %d is an IPv6 address; only IPv4 works for now.</string>
     <string name="bridges_needed">Enter at least one bridge first.</string>
     <string name="setting_boot">Start when the device starts</string>

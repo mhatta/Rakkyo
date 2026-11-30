@@ -141,7 +141,7 @@
     <string name="bridge_dialog_title">ブリッジ</string>
     <string name="bridge_dialog_message">1行に1つ、アドレス:ポートと、あれば指紋を書きます。いま使えるのは通常のブリッジだけで、obfs4・Snowflake・WebTunnel にはまだ対応していません。</string>
     <string name="bridge_error_malformed">%d 行目が「アドレス:ポート [指紋]」の形になっていません。</string>
-    <string name="bridge_error_transport">%d 行目は Pluggable Transport で、まだ対応していません。</string>
+    <string name="bridge_error_transport">%d 行目は Pluggable Transport（obfs4・Snowflake・WebTunnel など）で、Rakkyo ではまだ使えません。通常のブリッジを入手するか、それしか通らない環境では Tor Browser や Orbot を使ってください。</string>
     <string name="bridge_error_ipv6">%d 行目は IPv6 のアドレスです。いまは IPv4 しか使えません。</string>
     <string name="bridges_needed">先にブリッジを1つ以上指定してください。</string>
     <string name="setting_boot">端末の起動時に開始する</string>
