@@ -260,4 +260,8 @@
     <plurals name="bridge_lines_no_fingerprint">
         <item quantity="other">%d 本は指紋がなく、なりすましのおそれがあります</item>
     </plurals>
+    <string name="bridge_scan">QR コードを読む</string>
+    <string name="bridge_scan_prompt">ブリッジの QR コードを読み取ってください</string>
+    <string name="bridge_scan_none">他のアプリから使える QR コードの読み取りアプリが入っていません。Binary Eye などを入れるか、行を貼り付けてください。読み取りアプリにはブリッジが見えるので、信頼できるものを選んでください。</string>
+    <string name="bridge_scan_empty">この QR コードにはブリッジの行がありません。</string>
 </resources>

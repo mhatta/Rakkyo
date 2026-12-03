@@ -111,6 +111,18 @@ public class BridgeLinesTest {
     }
 
     @Test
+    public void scannedFromBridgeDb() {
+        final String a = "webtunnel [2001:db8::1]:443 " + FP + " url=https://example.com/a ver=0.0.1";
+        final String b = "192.0.2.1:443 " + FP;
+        assertEquals(a + "\n" + b, BridgeLines.fromScan("['" + a + "', '" + b + "']"));
+        assertEquals(a, BridgeLines.fromScan("[\"" + a + "\"]\n"));
+        assertEquals(a + "\n" + b, BridgeLines.fromScan(a + "\r\n" + b));
+        assertEquals("", BridgeLines.fromScan("[]"));
+        assertEquals("", BridgeLines.fromScan(null));
+        assertTrue(BridgeLines.parse(BridgeLines.fromScan("['" + a + "', '" + b + "']")).isValid());
+    }
+
+    @Test
     public void empty() {
         assertTrue(BridgeLines.parse(null).isValid());
         assertTrue(BridgeLines.parse("").bridges.isEmpty());

@@ -274,4 +274,8 @@
         <item quantity="one">%d without a fingerprint: it can be impersonated</item>
         <item quantity="other">%d without a fingerprint: they can be impersonated</item>
     </plurals>
+    <string name="bridge_scan">Scan QR code</string>
+    <string name="bridge_scan_prompt">Scan the QR code of the bridges</string>
+    <string name="bridge_scan_none">No QR code scanner that other apps can use is installed. Install one, such as Binary Eye, or paste the lines. The scanner app sees the bridges, so choose one you trust.</string>
+    <string name="bridge_scan_empty">The QR code holds no bridge lines.</string>
 </resources>

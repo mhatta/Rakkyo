@@ -184,6 +184,38 @@ final class BridgeLines {
         return new Result(bridges, 0, null);
     }
 
+    /**
+     * The bridge lines of a scanned QR code.  bridges.torproject.org puts
+     * them in its QR codes as a Python list, <code>['line', 'line']</code>;
+     * anything else is taken as lines of text.
+     */
+    static String fromScan(String scanned) {
+        if (scanned == null) {
+            return "";
+        }
+        String s = scanned.trim();
+        if (s.startsWith("[") && s.endsWith("]") && s.length() >= 2) {
+            final String inner = s.substring(1, s.length() - 1).trim();
+            if (inner.isEmpty() || inner.startsWith("'") || inner.startsWith("\"")) {
+                final StringBuilder sb = new StringBuilder();
+                for (String item : inner.split("['\"]\\s*,\\s*['\"]")) {
+                    String line = item.trim();
+                    if (line.startsWith("'") || line.startsWith("\"")) {
+                        line = line.substring(1);
+                    }
+                    if (line.endsWith("'") || line.endsWith("\"")) {
+                        line = line.substring(0, line.length() - 1);
+                    }
+                    if (!line.trim().isEmpty()) {
+                        sb.append(line.trim()).append('\n');
+                    }
+                }
+                s = sb.toString().trim();
+            }
+        }
+        return s.replace("\r\n", "\n").replace('\r', '\n');
+    }
+
     /*
      * Where a WebTunnel line connects, as WebTunnelTransport decides: the
      * host of addr= if there is one, else that of url=.  The arguments

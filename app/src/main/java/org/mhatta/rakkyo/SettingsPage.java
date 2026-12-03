@@ -37,12 +37,23 @@ import com.subgraph.orchid.Tor;
  * it runs, a banner offers to reconnect once they differ.
  */
 final class SettingsPage extends MainActivity.Page {
+    /*
+     * The scan intent of ZXing's Barcode Scanner, which other scanners
+     * answer too (Binary Eye, on F-Droid): the scanner app has the camera,
+     * so Rakkyo does not ask for it.  It sees the bridge lines, and is
+     * asked not to keep them in its history.
+     */
+    private static final String SCAN = "com.google.zxing.client.android.SCAN";
+    static final String SCAN_RESULT = "SCAN_RESULT";
+
     private final Prefs prefs;
     private final LinearLayout list;
     private final View restartBanner;
     private final LayoutInflater inflater;
     private TorController.Status status;
 
+    /** The text of the open bridge dialog, for the lines of a QR code; null when it is closed. */
+    private EditText bridgeEdit;
     private Row socksPort, http, httpPort, isolate, safeSocks, keepPorts, bridges, bridgeLines, boot, battery, geoip;
     /** The Apps section, rebuilt by refresh(): the password switch, a row per profile, "Add an app". */
     private ViewGroup apps;
@@ -402,6 +413,10 @@ final class SettingsPage extends MainActivity.Page {
 
     /** @param enable turn bridges on if the user enters usable lines */
     private void askBridges(final boolean enable) {
+        askBridges(enable, prefs.getBridges());
+    }
+
+    private void askBridges(final boolean enable, String initial) {
         final EditText edit = new EditText(activity);
         edit.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE
                 | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
@@ -410,60 +425,107 @@ final class SettingsPage extends MainActivity.Page {
         edit.setTextSize(13);
         edit.setMinLines(3);
         edit.setHint("webtunnel [2001:db8::1]:443 FINGERPRINT url=https://…");
-        edit.setText(prefs.getBridges());
+        edit.setText(initial);
         final AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setTitle(R.string.bridge_dialog_title)
                 .setMessage(R.string.bridge_dialog_message)
                 .setView(padded(edit))
                 .setPositiveButton(android.R.string.ok, null)
+                .setNeutralButton(R.string.bridge_scan, null)
                 .setNegativeButton(android.R.string.cancel, null)
                 .create();
         UiUtil.secure(dialog);
-        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-            final String text = edit.getText().toString().trim();
-            final BridgeLines.Result result = BridgeLines.parse(text);
-            if (!result.isValid()) {
-                final int message;
-                switch (result.problem) {
-                case TRANSPORT: message = R.string.bridge_error_transport; break;
-                case IPV6: message = R.string.bridge_error_ipv6; break;
-                case WEBTUNNEL: message = R.string.bridge_error_webtunnel; break;
-                default: message = R.string.bridge_error_malformed; break;
-                }
-                edit.setError(activity.getString(message, result.badLine));
-                return;
+        bridgeEdit = edit;
+        dialog.setOnShowListener(d -> {
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> scanBridges());
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> saveBridges(dialog, edit, enable));
+        });
+        dialog.setOnDismissListener(d -> {
+            if (bridgeEdit == edit) {
+                bridgeEdit = null;
             }
-            if (enable && result.bridges.isEmpty()) {
-                edit.setError(activity.getString(R.string.bridges_needed));
-                return;
-            }
-            final Runnable save = () -> {
-                prefs.setBridges(text);
-                if (enable) {
-                    prefs.setUseBridges(true);
-                } else if (result.bridges.isEmpty()) {
-                    prefs.setUseBridges(false);
-                }
-                dialog.dismiss();
-                refresh();
-            };
-            final String check = text.equals(prefs.getBridges().trim()) ? null : checkMessage(result);
-            if (check == null) {
-                save.run();
-                return;
-            }
-            final AlertDialog confirm = new AlertDialog.Builder(activity)
-                    .setTitle(R.string.bridge_check_title)
-                    .setMessage(check)
-                    .setPositiveButton(R.string.bridge_check_save, (d2, w) -> save.run())
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .create();
-            // It names the servers, which are meant to stay unpublished.
-            UiUtil.secure(confirm);
-            confirm.show();
-        }));
-        dialog.setOnDismissListener(d -> refresh());
+            refresh();
+        });
         dialog.show();
+    }
+
+    private void saveBridges(final AlertDialog dialog, EditText edit, final boolean enable) {
+        final String text = edit.getText().toString().trim();
+        final BridgeLines.Result result = BridgeLines.parse(text);
+        if (!result.isValid()) {
+            final int message;
+            switch (result.problem) {
+            case TRANSPORT: message = R.string.bridge_error_transport; break;
+            case IPV6: message = R.string.bridge_error_ipv6; break;
+            case WEBTUNNEL: message = R.string.bridge_error_webtunnel; break;
+            default: message = R.string.bridge_error_malformed; break;
+            }
+            edit.setError(activity.getString(message, result.badLine));
+            return;
+        }
+        if (enable && result.bridges.isEmpty()) {
+            edit.setError(activity.getString(R.string.bridges_needed));
+            return;
+        }
+        final Runnable save = () -> {
+            prefs.setBridges(text);
+            if (enable) {
+                prefs.setUseBridges(true);
+            } else if (result.bridges.isEmpty()) {
+                prefs.setUseBridges(false);
+            }
+            dialog.dismiss();
+            refresh();
+        };
+        final String check = text.equals(prefs.getBridges().trim()) ? null : checkMessage(result);
+        if (check == null) {
+            save.run();
+            return;
+        }
+        final AlertDialog confirm = new AlertDialog.Builder(activity)
+                .setTitle(R.string.bridge_check_title)
+                .setMessage(check)
+                .setPositiveButton(R.string.bridge_check_save, (d, w) -> save.run())
+                .setNegativeButton(android.R.string.cancel, null)
+                .create();
+        // It names the servers, which are meant to stay unpublished.
+        UiUtil.secure(confirm);
+        confirm.show();
+    }
+
+    @SuppressWarnings("deprecation")
+    private void scanBridges() {
+        final Intent intent = new Intent(SCAN)
+                .putExtra("SCAN_MODE", "QR_CODE_MODE")
+                .putExtra("SAVE_HISTORY", false)
+                .putExtra("PROMPT_MESSAGE", activity.getString(R.string.bridge_scan_prompt));
+        try {
+            activity.startActivityForResult(intent, MainActivity.REQUEST_SCAN);
+        } catch (ActivityNotFoundException e) {
+            new AlertDialog.Builder(activity)
+                    .setTitle(R.string.bridge_scan)
+                    .setMessage(R.string.bridge_scan_none)
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show();
+        }
+    }
+
+    /** The text of a scanned QR code: its bridge lines go after those in the dialog. */
+    void onScanned(String scanned) {
+        final String lines = BridgeLines.fromScan(scanned);
+        if (lines.isEmpty()) {
+            Toast.makeText(activity, R.string.bridge_scan_empty, Toast.LENGTH_LONG).show();
+            return;
+        }
+        if (bridgeEdit == null) {
+            // The dialog was closed meanwhile (the activity was recreated).
+            final String saved = prefs.getBridges().trim();
+            askBridges(false, saved.isEmpty() ? lines : saved + "\n" + lines);
+            return;
+        }
+        final String current = bridgeEdit.getText().toString().trim();
+        bridgeEdit.setText(current.isEmpty() ? lines : current + "\n" + lines);
+        bridgeEdit.setSelection(bridgeEdit.getText().length());
     }
 
     /*

@@ -32,6 +32,7 @@ public final class MainActivity extends Activity implements TorController.Listen
     static final String EXTRA_TAB = "org.mhatta.rakkyo.extra.TAB";
     private static final String STATE_TAB = "tab";
     private static final int REQUEST_NOTIFICATIONS = 1;
+    static final int REQUEST_SCAN = 2;
 
     private TorController controller;
     private ViewGroup container;
@@ -236,6 +237,22 @@ public final class MainActivity extends Activity implements TorController.Listen
         }
         // The proxy works without the notification; it is only not shown.
         TorService.start(this);
+    }
+
+    /* A QR code scanned for the bridge lines (SettingsPage#scanBridges). */
+    @Override
+    @SuppressWarnings("deprecation")
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQUEST_SCAN || resultCode != RESULT_OK || data == null) {
+            return;
+        }
+        final String scanned = data.getStringExtra(SettingsPage.SCAN_RESULT);
+        if (scanned == null) {
+            return;
+        }
+        showTab(TAB_SETTINGS);
+        ((SettingsPage) pages[TAB_SETTINGS]).onScanned(scanned);
     }
 
     void openGuide() {
