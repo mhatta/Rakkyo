@@ -36,6 +36,7 @@ and there is another underneath, like onion routing.
   bridges without a fingerprint.  obfs4 and Snowflake are not supported
   yet; where only those get through, use Tor Browser or Orbot.
 - Start at boot; a foreground service keeps the proxy running
+- A quick settings tile to connect and disconnect
 - English and Japanese
 
 ## Building
@@ -142,7 +143,9 @@ when a string is not translated.
   or exported to other apps; the service is not exported.  Release builds
   write nothing of Orchid's to logcat.
 - The notifications are not shown on a secure lock screen, since they say
-  that Tor is in use.
+  that Tor is in use.  The quick settings tile, if the user adds it, can
+  be seen on a locked device too: it shows Rakkyo's name and whether it
+  is on.
 - The bridge lines and the guard details are kept out of screenshots and
   the recent apps screen; the keyboard is asked not to learn the bridge
   lines and ports, and a copied password is taken off the clipboard after
