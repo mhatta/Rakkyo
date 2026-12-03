@@ -1,57 +1,83 @@
 package org.mhatta.rakkyo;
 
+import java.net.Inet4Address;
+import java.net.Inet6Address;
+import java.net.InetAddress;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
-import java.util.regex.Matcher;
+import java.util.Map;
 import java.util.regex.Pattern;
 
+import com.subgraph.orchid.config.TorConfigBridgeLine;
+import com.subgraph.orchid.transport.WebTunnelTransport;
+
 /**
- * Parses the bridge lines the user enters in the settings.
- *
- * Orchid connects to plain ("vanilla") bridges only: an IPv4 address, a
- * port and optionally the bridge's RSA fingerprint, one per line, as in a
- * torrc "Bridge" line:
+ * Parses the bridge lines the user enters in the settings, as Orchid will
+ * read them ({@link TorConfigBridgeLine#parse}), one per line, with or
+ * without the word "Bridge":
  *
  * <pre>
  * 192.0.2.1:443 0123456789ABCDEF0123456789ABCDEF01234567
- * Bridge 198.51.100.7:9001
+ * webtunnel [2001:db8::1]:443 0123456789ABCDEF0123456789ABCDEF01234567 url=https://example.com/path ver=0.0.1
  * </pre>
  *
- * Lines of pluggable transports (obfs4, snowflake, webtunnel, meek) are
- * recognized so that the user is told why they cannot be used, rather than
- * being told that the line is malformed.  Blank lines and lines starting
- * with '#' are ignored.
+ * Plain bridges (IPv4 only) and WebTunnel bridges can be used.  Lines of
+ * other pluggable transports (obfs4, snowflake, meek) are recognized, so
+ * that the user is told why they cannot be used rather than that the line
+ * is malformed; so are WebTunnel lines that Orchid would leave out (an
+ * empty url=, as bridges.torproject.org sometimes hands out).  Blank lines
+ * and lines starting with '#' are ignored.
  *
  * <p>Pure Java so that it can be tested on the JVM.
  */
 final class BridgeLines {
     /** Why a line was refused. */
     enum Problem {
-        /** Not of the form ADDRESS:PORT [FINGERPRINT]. */
+        /** Not a bridge line. */
         MALFORMED,
-        /** A pluggable transport line; Orchid does not support transports yet. */
+        /** A pluggable transport other than WebTunnel. */
         TRANSPORT,
-        /** An IPv6 address; Orchid connects over IPv4 only. */
-        IPV6
+        /** A plain bridge with an IPv6 address; Orchid connects to relays over IPv4 only. */
+        IPV6,
+        /** A WebTunnel line without a usable https url= (or with a malformed addr=, cert= ...). */
+        WEBTUNNEL
     }
 
     static final class Bridge {
-        final String address;
-        final int port;
+        /** The line as Orchid is given it, without "Bridge". */
+        final String line;
+        /** "webtunnel", or null for a plain bridge. */
+        final String transport;
         /** 40 upper-case hex digits, or null. */
         final String fingerprint;
+        /**
+         * Where the app connects: the bridge's address for a plain bridge,
+         * the server's name or address for WebTunnel (from addr=, else url=).
+         */
+        final String host;
+        /** The host is on this device or a local network, not on the internet. */
+        final boolean local;
 
-        Bridge(String address, int port, String fingerprint) {
-            this.address = address;
-            this.port = port;
+        Bridge(String line, String transport, String fingerprint, String host, boolean local) {
+            this.line = line;
+            this.transport = transport;
             this.fingerprint = fingerprint;
+            this.host = host;
+            this.local = local;
+        }
+
+        boolean isWebTunnel() {
+            return WebTunnelTransport.NAME.equals(transport);
         }
 
         @Override
         public String toString() {
-            return address + ":" + port + (fingerprint == null ? "" : " " + fingerprint);
+            return line;
         }
     }
 
@@ -70,14 +96,38 @@ final class BridgeLines {
         boolean isValid() {
             return badLine == 0;
         }
+
+        /** How many bridges have no fingerprint: anyone on the path to them can impersonate them. */
+        int withoutFingerprint() {
+            int n = 0;
+            for (Bridge b : bridges) {
+                if (b.fingerprint == null) {
+                    n++;
+                }
+            }
+            return n;
+        }
+
+        /** The hosts the WebTunnel bridges connect to, each once, in order. */
+        List<Bridge> webTunnelServers() {
+            final List<Bridge> servers = new ArrayList<Bridge>();
+            final List<String> seen = new ArrayList<String>();
+            for (Bridge b : bridges) {
+                if (b.isWebTunnel() && !seen.contains(b.host.toLowerCase(Locale.ROOT))) {
+                    seen.add(b.host.toLowerCase(Locale.ROOT));
+                    servers.add(b);
+                }
+            }
+            return servers;
+        }
     }
 
-    private static final Pattern LINE = Pattern.compile(
-            "(\\d{1,3}(?:\\.\\d{1,3}){3}):(\\d{1,5})(?:\\s+([0-9A-Fa-f]{40}|(?:[0-9A-Fa-f]{4}\\s){9}[0-9A-Fa-f]{4}))?");
-    private static final Pattern IPV6 = Pattern.compile("\\[[0-9A-Fa-f:.]+\\]:\\d{1,5}.*");
-    private static final String[] TRANSPORTS = {
-        "obfs2", "obfs3", "obfs4", "scramblesuit", "fte", "meek", "meek_lite", "snowflake", "webtunnel",
+    private static final Pattern IPV6 = Pattern.compile("\\[[0-9A-Fa-f:.]+\\](:\\d{1,5})?(\\s.*)?");
+    private static final String[] OTHER_TRANSPORTS = {
+        "obfs2", "obfs3", "obfs4", "scramblesuit", "fte", "meek", "meek_lite", "snowflake", "conjure", "dnstt",
     };
+    /* Checks a WebTunnel line's arguments as Orchid will; it keeps no state. */
+    private static final WebTunnelTransport WEBTUNNEL = new WebTunnelTransport();
 
     private BridgeLines() {
     }
@@ -97,7 +147,7 @@ final class BridgeLines {
                 line = line.substring(7).trim();
             }
             final String first = line.split("\\s+", 2)[0].toLowerCase(Locale.ROOT);
-            for (String transport : TRANSPORTS) {
+            for (String transport : OTHER_TRANSPORTS) {
                 if (first.equals(transport)) {
                     return new Result(bridges, i + 1, Problem.TRANSPORT);
                 }
@@ -105,30 +155,92 @@ final class BridgeLines {
             if (IPV6.matcher(line).matches()) {
                 return new Result(bridges, i + 1, Problem.IPV6);
             }
-            final Bridge bridge = parseLine(line);
-            if (bridge == null) {
+            final boolean webTunnel = first.equals(WebTunnelTransport.NAME);
+            if (first.indexOf(':') < 0 && !webTunnel) {
                 return new Result(bridges, i + 1, Problem.MALFORMED);
             }
-            bridges.add(bridge);
+            final TorConfigBridgeLine parsed;
+            try {
+                parsed = TorConfigBridgeLine.parse(line);
+            } catch (IllegalArgumentException e) {
+                return new Result(bridges, i + 1, Problem.MALFORMED);
+            }
+            final String fingerprint = parsed.getFingerprint() == null ? null
+                    : parsed.getFingerprint().toString().toUpperCase(Locale.ROOT);
+            if (!webTunnel) {
+                final String address = parsed.getAddress().toString();
+                bridges.add(new Bridge(line, null, fingerprint, address, isLocalAddress(parsed.getTransportAddress())));
+                continue;
+            }
+            final String host;
+            try {
+                WEBTUNNEL.checkArguments(parsed.getArguments());
+                host = webTunnelHost(parsed.getArguments());
+            } catch (IllegalArgumentException e) {
+                return new Result(bridges, i + 1, Problem.WEBTUNNEL);
+            }
+            bridges.add(new Bridge(line, WebTunnelTransport.NAME, fingerprint, host, isLocalHost(host)));
         }
         return new Result(bridges, 0, null);
     }
 
-    private static Bridge parseLine(String line) {
-        final Matcher m = LINE.matcher(line);
-        if (!m.matches()) {
-            return null;
+    /*
+     * Where a WebTunnel line connects, as WebTunnelTransport decides: the
+     * host of addr= if there is one, else that of url=.  The arguments
+     * have been checked already.
+     */
+    static String webTunnelHost(Map<String, String> arguments) {
+        final String addr = arguments.get("addr");
+        if (addr != null && !addr.isEmpty()) {
+            return stripBrackets(addr.substring(0, addr.lastIndexOf(':')));
         }
-        for (String octet : m.group(1).split("\\.")) {
-            if (Integer.parseInt(octet) > 255) {
-                return null;
-            }
+        try {
+            return stripBrackets(new URI(arguments.get("url")).getHost());
+        } catch (URISyntaxException e) {
+            throw new IllegalArgumentException("malformed url=");
         }
-        final int port = Integer.parseInt(m.group(2));
-        if (port < 1 || port > 65535) {
-            return null;
+    }
+
+    private static String stripBrackets(String host) {
+        return host.startsWith("[") && host.endsWith("]") ? host.substring(1, host.length() - 1) : host;
+    }
+
+    /*
+     * A name or literal address that is not on the internet: this device,
+     * the local network, link-local, carrier-grade NAT, or a name that only
+     * a local resolver knows.  A bridge line from someone else should not
+     * point there (Orchid would open a TLS connection to it).  Names are
+     * not looked up.
+     */
+    static boolean isLocalHost(String host) {
+        final String h = host.toLowerCase(Locale.ROOT);
+        if (h.equals("localhost") || h.endsWith(".localhost") || h.endsWith(".local") || h.endsWith(".lan")
+                || h.endsWith(".internal") || h.endsWith(".home.arpa") || h.indexOf('.') < 0 && h.indexOf(':') < 0) {
+            return true;
         }
-        final String fp = m.group(3) == null ? null : m.group(3).replace(" ", "").toUpperCase(Locale.ROOT);
-        return new Bridge(m.group(1), port, fp);
+        if (!h.matches("\\d{1,3}(\\.\\d{1,3}){3}") && !h.matches("[0-9a-f:.]*:[0-9a-f:.]*")) {
+            return false;
+        }
+        try {
+            // A literal (IPv4 or IPv6): no lookup is made.
+            return isLocalAddress(InetAddress.getByName(h));
+        } catch (UnknownHostException e) {
+            return false;
+        }
+    }
+
+    static boolean isLocalAddress(InetAddress a) {
+        if (a.isLoopbackAddress() || a.isAnyLocalAddress() || a.isLinkLocalAddress() || a.isSiteLocalAddress()
+                || a.isMulticastAddress()) {
+            return true;
+        }
+        final byte[] b = a.getAddress();
+        if (a instanceof Inet4Address) {
+            // 0.0.0.0/8, 100.64.0.0/10 (carrier-grade NAT), 192.0.0.0/24, 255.255.255.255
+            return (b[0] & 0xff) == 0 || ((b[0] & 0xff) == 100 && (b[1] & 0xc0) == 64)
+                    || ((b[0] & 0xff) == 192 && b[1] == 0 && b[2] == 0) || (b[0] & b[1] & b[2] & b[3]) == -1;
+        }
+        // fc00::/7 (unique local)
+        return a instanceof Inet6Address && (b[0] & 0xfe) == 0xfc;
     }
 }

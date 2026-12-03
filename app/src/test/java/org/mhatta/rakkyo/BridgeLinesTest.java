@@ -1,6 +1,7 @@
 package org.mhatta.rakkyo;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
@@ -13,8 +14,9 @@ public class BridgeLinesTest {
                 "# comment\n\n192.0.2.1:443 0123456789abcdef0123456789ABCDEF01234567\r\nBridge 198.51.100.7:9001\n");
         assertTrue(r.isValid());
         assertEquals(2, r.bridges.size());
-        assertEquals("192.0.2.1", r.bridges.get(0).address);
-        assertEquals(443, r.bridges.get(0).port);
+        assertEquals("192.0.2.1", r.bridges.get(0).host);
+        assertEquals("198.51.100.7:9001", r.bridges.get(1).line);
+        assertFalse(r.bridges.get(0).isWebTunnel());
         assertEquals("0123456789ABCDEF0123456789ABCDEF01234567", r.bridges.get(0).fingerprint);
         assertNull(r.bridges.get(1).fingerprint);
     }
@@ -32,7 +34,65 @@ public class BridgeLinesTest {
         assertEquals(2, r.badLine);
         assertEquals(BridgeLines.Problem.TRANSPORT, r.problem);
         assertEquals(BridgeLines.Problem.TRANSPORT, BridgeLines.parse("Bridge snowflake 192.0.2.3:80").problem);
-        assertEquals(BridgeLines.Problem.TRANSPORT, BridgeLines.parse("webtunnel [2001:db8::1]:443 url=https://x").problem);
+        assertEquals(BridgeLines.Problem.TRANSPORT, BridgeLines.parse("meek_lite 192.0.2.3:80 url=https://x").problem);
+    }
+
+    private static final String FP = "0123456789ABCDEF0123456789ABCDEF01234567";
+
+    @Test
+    public void webTunnel() {
+        final BridgeLines.Result r = BridgeLines.parse(
+                "Bridge webtunnel [2001:db8::1]:443 " + FP + " url=https://Example.com/secret/path ver=0.0.1\n"
+                + "webtunnel 192.0.2.4:443 " + FP + " url=https://cdn.example.net/p addr=203.0.113.9:8443\n"
+                + "webtunnel [2001:db8::2]:443 url=https://example.com/other");
+        assertTrue(r.isValid());
+        assertEquals(3, r.bridges.size());
+        final BridgeLines.Bridge b = r.bridges.get(0);
+        assertTrue(b.isWebTunnel());
+        assertEquals("webtunnel [2001:db8::1]:443 " + FP + " url=https://Example.com/secret/path ver=0.0.1", b.line);
+        assertEquals("Example.com", b.host);
+        assertEquals(FP, b.fingerprint);
+        assertFalse(b.local);
+        assertEquals("203.0.113.9", r.bridges.get(1).host);
+        assertNull(r.bridges.get(2).fingerprint);
+        assertEquals(1, r.withoutFingerprint());
+        // Each server once, whatever the case of its name.
+        assertEquals(2, r.webTunnelServers().size());
+    }
+
+    @Test
+    public void unusableWebTunnelLines() {
+        // An empty url=, as bridges.torproject.org sometimes hands out
+        assertEquals(BridgeLines.Problem.WEBTUNNEL, BridgeLines.parse("webtunnel [2001:db8::1]:443 " + FP + " url= ver=0.0.1").problem);
+        assertEquals(BridgeLines.Problem.WEBTUNNEL, BridgeLines.parse("webtunnel [2001:db8::1]:443 " + FP + " ver=0.0.1").problem);
+        // The path would be sent in the clear
+        assertEquals(BridgeLines.Problem.WEBTUNNEL, BridgeLines.parse("webtunnel 192.0.2.1:443 url=http://example.com/p").problem);
+        assertEquals(BridgeLines.Problem.WEBTUNNEL, BridgeLines.parse("webtunnel 192.0.2.1:443 url=https://example.com/p addr=x").problem);
+        assertEquals(BridgeLines.Problem.MALFORMED, BridgeLines.parse("webtunnel 192.0.2.1:443 ABCD url=https://example.com/p").problem);
+        assertEquals(BridgeLines.Problem.MALFORMED, BridgeLines.parse("webtunnel").problem);
+    }
+
+    @Test
+    public void localHosts() {
+        assertTrue(BridgeLines.parse("webtunnel 192.0.2.1:443 url=https://example.com/p addr=192.168.1.1:80").bridges.get(0).local);
+        assertTrue(BridgeLines.parse("webtunnel 192.0.2.1:443 url=https://[::1]/p").bridges.get(0).local);
+        assertTrue(BridgeLines.parse("webtunnel 192.0.2.1:443 url=https://router.local/p").bridges.get(0).local);
+        assertTrue(BridgeLines.parse("webtunnel 192.0.2.1:443 url=https://intranet/p").bridges.get(0).local);
+        assertTrue(BridgeLines.parse("10.0.0.1:443").bridges.get(0).local);
+        assertTrue(BridgeLines.isLocalHost("100.64.1.1"));
+        assertTrue(BridgeLines.isLocalHost("fd00::1"));
+        assertTrue(BridgeLines.isLocalHost("127.0.0.1"));
+        assertFalse(BridgeLines.isLocalHost("192.0.2.1"));
+        assertFalse(BridgeLines.isLocalHost("2001:db8::1"));
+        assertFalse(BridgeLines.isLocalHost("example.com"));
+        // Not looked up: a name of digits is a name
+        assertFalse(BridgeLines.isLocalHost("10.0.0.1.example.com"));
+    }
+
+    @Test
+    public void unknownWordsAreMalformed() {
+        assertEquals(BridgeLines.Problem.MALFORMED, BridgeLines.parse("hello 192.0.2.1:443").problem);
+        assertEquals(BridgeLines.Problem.MALFORMED, BridgeLines.parse("192.0.2.1:443 url=https://x").problem);
     }
 
     @Test

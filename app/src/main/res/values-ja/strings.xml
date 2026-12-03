@@ -139,10 +139,10 @@
     <string name="setting_bridge_lines">ブリッジの指定</string>
     <string name="bridge_lines_none">未設定</string>
     <string name="bridge_dialog_title">ブリッジ</string>
-    <string name="bridge_dialog_message">1行に1つ、アドレス:ポートと、あれば指紋を書きます。いま使えるのは通常のブリッジだけで、obfs4・Snowflake・WebTunnel にはまだ対応していません。</string>
-    <string name="bridge_error_malformed">%d 行目が「アドレス:ポート [指紋]」の形になっていません。</string>
-    <string name="bridge_error_transport">%d 行目は Pluggable Transport（obfs4・Snowflake・WebTunnel など）で、Rakkyo ではまだ使えません。通常のブリッジを入手するか、それしか通らない環境では Tor Browser や Orbot を使ってください。</string>
-    <string name="bridge_error_ipv6">%d 行目は IPv6 のアドレスです。いまは IPv4 しか使えません。</string>
+    <string name="bridge_dialog_message">bridges.torproject.org で入手した行を、1行に1つ書きます。WebTunnel のブリッジと通常のブリッジ（アドレス:ポート 指紋）が使えます。obfs4・Snowflake にはまだ対応していません。</string>
+    <string name="bridge_error_malformed">%d 行目はブリッジの行になっていません。「アドレス:ポート 指紋」か、WebTunnel の行を書いてください。</string>
+    <string name="bridge_error_transport">%d 行目は Rakkyo がまだ使えない Pluggable Transport（obfs4・Snowflake・meek など）です。WebTunnel のブリッジを入手するか、それしか通らない環境では Tor Browser や Orbot を使ってください。</string>
+    <string name="bridge_error_ipv6">%d 行目は IPv6 のアドレスです。通常のブリッジは、いまは IPv4 しか使えません。</string>
     <string name="bridges_needed">先にブリッジを1つ以上指定してください。</string>
     <string name="setting_boot">端末の起動時に開始する</string>
     <string name="setting_boot_summary">常に Tor ネットワーク経由にしたいとき</string>
@@ -248,5 +248,16 @@
     </plurals>
     <plurals name="profile_requests">
         <item quantity="other">接続してから %d 件</item>
+    </plurals>
+    <string name="bridge_error_webtunnel">%d 行目は WebTunnel のブリッジですが、使える https:// のアドレス（url=）がありません。bridges.torproject.org はこうした行を出すことがあるので、別のブリッジを入手してください。</string>
+    <string name="bridge_check_title">ブリッジの確認</string>
+    <string name="bridge_check_servers">WebTunnel は次のサーバに接続します。その名前は、いま使っているネットワークから見えます。</string>
+    <string name="bridge_check_local">⚠ の付いたものは、この端末か手元のネットワークにあり、インターネット上にはありません。他人から受け取ったブリッジの行が、そこを指しているはずはありません。</string>
+    <plurals name="bridge_check_no_fingerprint">
+        <item quantity="other">%d 本のブリッジに指紋がありません。そこまでの経路にいる誰でも（検閲者も）そのブリッジになりすまし、あなたが Tor を使っていることを知ることができます。Tor Project が配るブリッジには、必ず指紋があります。</item>
+    </plurals>
+    <string name="bridge_check_save">保存</string>
+    <plurals name="bridge_lines_no_fingerprint">
+        <item quantity="other">%d 本は指紋がなく、なりすましのおそれがあります</item>
     </plurals>
 </resources>

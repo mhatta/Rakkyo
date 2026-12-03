@@ -142,10 +142,10 @@
     <string name="setting_bridge_lines">Bridge lines</string>
     <string name="bridge_lines_none">Not set</string>
     <string name="bridge_dialog_title">Bridges</string>
-    <string name="bridge_dialog_message">One per line: ADDRESS:PORT and, if you have it, the fingerprint. Only plain bridges work for now: obfs4, Snowflake and WebTunnel are not supported yet.</string>
-    <string name="bridge_error_malformed">Line %d is not ADDRESS:PORT [FINGERPRINT].</string>
-    <string name="bridge_error_transport">Line %d uses a pluggable transport (obfs4, Snowflake, WebTunnel…), which Rakkyo cannot use yet. Ask for plain bridges, or use Tor Browser or Orbot where only those get through.</string>
-    <string name="bridge_error_ipv6">Line %d is an IPv6 address; only IPv4 works for now.</string>
+    <string name="bridge_dialog_message">One per line, as bridges.torproject.org gives them. WebTunnel bridges and plain bridges (ADDRESS:PORT FINGERPRINT) work; obfs4 and Snowflake are not supported yet.</string>
+    <string name="bridge_error_malformed">Line %d is not a bridge line: ADDRESS:PORT FINGERPRINT, or a WebTunnel line.</string>
+    <string name="bridge_error_transport">Line %d uses a pluggable transport that Rakkyo cannot use yet (obfs4, Snowflake, meek…). Ask for WebTunnel bridges, or use Tor Browser or Orbot where only those get through.</string>
+    <string name="bridge_error_ipv6">Line %d is an IPv6 address; plain bridges work over IPv4 only for now.</string>
     <string name="bridges_needed">Enter at least one bridge first.</string>
     <string name="setting_boot">Start when the device starts</string>
     <string name="setting_boot_summary">To use the Tor network all the time</string>
@@ -260,5 +260,18 @@
     <plurals name="profile_requests">
         <item quantity="one">%d connection since connecting</item>
         <item quantity="other">%d connections since connecting</item>
+    </plurals>
+    <string name="bridge_error_webtunnel">Line %d is a WebTunnel bridge without a usable https:// address (url=). bridges.torproject.org sometimes gives such lines: ask for other bridges.</string>
+    <string name="bridge_check_title">Check the bridges</string>
+    <string name="bridge_check_servers">WebTunnel connects to these servers. The network you are on can see their names:</string>
+    <string name="bridge_check_local">⚠ is on this device or the local network, not on the internet. A bridge line from someone else should not point there.</string>
+    <plurals name="bridge_check_no_fingerprint">
+        <item quantity="one">%d bridge has no fingerprint. Anyone on the way to it, a censor included, can pretend to be it and see that you use Tor. Bridges from the Tor Project always have one.</item>
+        <item quantity="other">%d bridges have no fingerprint. Anyone on the way to them, a censor included, can pretend to be them and see that you use Tor. Bridges from the Tor Project always have one.</item>
+    </plurals>
+    <string name="bridge_check_save">Save</string>
+    <plurals name="bridge_lines_no_fingerprint">
+        <item quantity="one">%d without a fingerprint: it can be impersonated</item>
+        <item quantity="other">%d without a fingerprint: they can be impersonated</item>
     </plurals>
 </resources>

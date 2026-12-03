@@ -30,8 +30,6 @@ import com.subgraph.orchid.TorClient;
 import com.subgraph.orchid.TorConfig;
 import com.subgraph.orchid.TorInitializationListener;
 import com.subgraph.orchid.TrafficInfo;
-import com.subgraph.orchid.data.HexDigest;
-import com.subgraph.orchid.data.IPv4Address;
 import com.subgraph.orchid.logging.LogHandler;
 import com.subgraph.orchid.logging.Logger;
 import com.subgraph.orchid.logging.SysLog;
@@ -301,13 +299,9 @@ final class TorController {
         config.setMaxUnreadBytes(Limits.maxUnreadBytes(memoryClass()));
         if (settings.useBridges) {
             config.setUseBridges(true);
+            // Plain and WebTunnel lines, as BridgeLines checked them.
             for (BridgeLines.Bridge b : bridges.bridges) {
-                final IPv4Address address = IPv4Address.createFromString(b.address);
-                if (b.fingerprint != null) {
-                    config.addBridge(address, b.port, HexDigest.createFromString(b.fingerprint));
-                } else {
-                    config.addBridge(address, b.port);
-                }
+                config.addBridge(b.line);
             }
         }
 

@@ -161,9 +161,18 @@ final class SettingsPage extends MainActivity.Page {
         safeSocks.checked(prefs.isSafeSocks());
         keepPorts.checked(prefs.isKeepPorts());
         bridges.checked(prefs.isUseBridges());
-        final int n = BridgeLines.parse(prefs.getBridges()).bridges.size();
+        final BridgeLines.Result lines = BridgeLines.parse(prefs.getBridges());
+        final int n = lines.bridges.size();
         bridgeLines.value(n == 0 ? activity.getString(R.string.bridge_lines_none)
                 : activity.getResources().getQuantityString(R.plurals.bridge_lines_count, n, n));
+        // Lines saved by 1.2 and earlier, which took them without a word.
+        final int unsigned = lines.withoutFingerprint();
+        if (unsigned > 0) {
+            bridgeLines.summary(activity.getResources().getQuantityString(R.plurals.bridge_lines_no_fingerprint,
+                    unsigned, unsigned));
+        } else {
+            bridgeLines.noSummary();
+        }
         bridgeLines.visible(prefs.isUseBridges() || n > 0);
         boot.checked(prefs.isStartOnBoot());
         battery.visible(!isIgnoringBatteryOptimizations());
@@ -400,7 +409,7 @@ final class SettingsPage extends MainActivity.Page {
         edit.setTypeface(Typeface.MONOSPACE);
         edit.setTextSize(13);
         edit.setMinLines(3);
-        edit.setHint("192.0.2.1:443 0123456789ABCDEF0123456789ABCDEF01234567");
+        edit.setHint("webtunnel [2001:db8::1]:443 FINGERPRINT url=https://…");
         edit.setText(prefs.getBridges());
         final AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setTitle(R.string.bridge_dialog_title)
@@ -411,13 +420,14 @@ final class SettingsPage extends MainActivity.Page {
                 .create();
         UiUtil.secure(dialog);
         dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-            final String text = edit.getText().toString();
+            final String text = edit.getText().toString().trim();
             final BridgeLines.Result result = BridgeLines.parse(text);
             if (!result.isValid()) {
                 final int message;
                 switch (result.problem) {
                 case TRANSPORT: message = R.string.bridge_error_transport; break;
                 case IPV6: message = R.string.bridge_error_ipv6; break;
+                case WEBTUNNEL: message = R.string.bridge_error_webtunnel; break;
                 default: message = R.string.bridge_error_malformed; break;
                 }
                 edit.setError(activity.getString(message, result.badLine));
@@ -427,17 +437,65 @@ final class SettingsPage extends MainActivity.Page {
                 edit.setError(activity.getString(R.string.bridges_needed));
                 return;
             }
-            prefs.setBridges(text.trim());
-            if (enable) {
-                prefs.setUseBridges(true);
-            } else if (result.bridges.isEmpty()) {
-                prefs.setUseBridges(false);
+            final Runnable save = () -> {
+                prefs.setBridges(text);
+                if (enable) {
+                    prefs.setUseBridges(true);
+                } else if (result.bridges.isEmpty()) {
+                    prefs.setUseBridges(false);
+                }
+                dialog.dismiss();
+                refresh();
+            };
+            final String check = text.equals(prefs.getBridges().trim()) ? null : checkMessage(result);
+            if (check == null) {
+                save.run();
+                return;
             }
-            dialog.dismiss();
-            refresh();
+            final AlertDialog confirm = new AlertDialog.Builder(activity)
+                    .setTitle(R.string.bridge_check_title)
+                    .setMessage(check)
+                    .setPositiveButton(R.string.bridge_check_save, (d2, w) -> save.run())
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .create();
+            // It names the servers, which are meant to stay unpublished.
+            UiUtil.secure(confirm);
+            confirm.show();
         }));
         dialog.setOnDismissListener(d -> refresh());
         dialog.show();
+    }
+
+    /*
+     * What the user should know before new bridge lines are saved, or null
+     * if nothing: the servers WebTunnel will connect to (a line may come
+     * from a QR code or from someone else, and can point anywhere, the
+     * local network included), and the bridges that anyone on the path can
+     * impersonate, having no fingerprint.
+     */
+    private String checkMessage(BridgeLines.Result result) {
+        final StringBuilder sb = new StringBuilder();
+        final List<BridgeLines.Bridge> servers = result.webTunnelServers();
+        boolean local = false;
+        if (!servers.isEmpty()) {
+            sb.append(activity.getString(R.string.bridge_check_servers));
+            for (BridgeLines.Bridge b : servers) {
+                sb.append("\n• ").append(b.host);
+                if (b.local) {
+                    sb.append(" ⚠");
+                    local = true;
+                }
+            }
+        }
+        if (local) {
+            sb.append(sb.length() > 0 ? "\n\n" : "").append(activity.getString(R.string.bridge_check_local));
+        }
+        final int unsigned = result.withoutFingerprint();
+        if (unsigned > 0) {
+            sb.append(sb.length() > 0 ? "\n\n" : "").append(activity.getResources()
+                    .getQuantityString(R.plurals.bridge_check_no_fingerprint, unsigned, unsigned));
+        }
+        return sb.length() == 0 ? null : sb.toString();
     }
 
     private View padded(View content) {
@@ -562,6 +620,10 @@ final class SettingsPage extends MainActivity.Page {
         void summary(String text) {
             summary.setText(text);
             UiUtil.show(summary, true);
+        }
+
+        void noSummary() {
+            UiUtil.show(summary, false);
         }
 
         void value(String text) {

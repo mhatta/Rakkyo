@@ -30,9 +30,11 @@ and there is another underneath, like onion routing.
   screen that cannot be captured in screenshots
 - Country codes from a GeoIP database bundled with the app (see below)
 - Dormant mode after an hour without use; wakes at the next connection
-- Plain bridges. Pluggable transports (obfs4, Snowflake, WebTunnel) are not
-  supported yet; Orchid 2.11.0 has the interface for them, but none is
-  bundled. Where only those get through, use Tor Browser or Orbot.
+- Bridges: WebTunnel and plain bridges, as bridges.torproject.org gives
+  them.  Before new lines are saved, Rakkyo shows the servers WebTunnel will
+  connect to, flags any on the device or the local network, and warns of
+  bridges without a fingerprint.  obfs4 and Snowflake are not supported
+  yet; where only those get through, use Tor Browser or Orbot.
 - Start at boot; a foreground service keeps the proxy running
 - English and Japanese
 
