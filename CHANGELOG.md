@@ -1,5 +1,56 @@
 # Changelog
 
+## 1.4.0 (unreleased)
+
+With Orchid 3.1.0.  1.3 was not released; its changes are here.
+
+### Bridges
+
+- WebTunnel bridges, as bridges.torproject.org hands them out: they look
+  like an ordinary HTTPS connection to a website, and get through where
+  plain bridges are blocked.  obfs4 and Snowflake are still not
+  supported.
+- "Scan QR code" in the bridge dialog reads the QR code of
+  bridges.torproject.org with a scanner app (such as Binary Eye).  Rakkyo
+  does not ask for the camera.
+- Before new bridge lines are saved, Rakkyo shows the servers WebTunnel
+  will connect to, marks any on the device or the local network, and
+  warns of bridges without a fingerprint, which anyone on the way to them
+  can impersonate.  Lines saved before without a fingerprint are counted
+  under Settings › Bridge lines.
+- A WebTunnel line Orchid would leave out (an empty or http url=, as
+  bridges.torproject.org sometimes hands out) is refused where it is
+  entered, with its line number.
+- Settings › "Look up WebTunnel servers with": the network's DNS (the
+  default), or DNS over HTTPS with Cloudflare or Quad9, so that the
+  network's DNS cannot see or block the server's name.
+- The guide says where to get bridges, and how to keep the server's name
+  from the network's DNS.
+
+### Orchid 3.0 and 3.1
+
+- Relay cells are encrypted with Counter Galois Onion on every hop that
+  supports it, and the consensus is fetched as a diff from the one the
+  app has: circuits and directory fetches look like those of current Tor
+  clients, and take far less data.
+- A closed stream no longer stays counted against the limit on unread
+  data (2.11.0), which could close a healthy circuit after a long run.
+- While the Tor network requires something this version lacks, apps
+  cannot connect until Rakkyo is updated; Home says so.
+
+### Privacy
+
+- Those who use the proxy without a password (from 1.0, or with the
+  Wi-Fi setting) are asked once whether to turn it on.
+- The limit on unread data follows the app's memory: a quarter of it, at
+  most 64 MiB, so that the oldest devices do not run out of memory first.
+
+### Other
+
+- A quick settings tile to connect and disconnect.
+- Persian, Russian and Chinese (Simplified), not yet checked by native
+  speakers.
+
 ## 1.2.0 (2026-12-02)
 
 With Orchid 2.11.0.

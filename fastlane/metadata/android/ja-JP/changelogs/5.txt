@@ -1,0 +1,1 @@
+Orchid 3.1.0 に更新。WebTunnel のブリッジに対応（入力か QR コードの読み取り。保存前に確認）。WebTunnel のサーバ名を DNS over HTTPS で引くことも可能。現行の Tor クライアントと同じく Counter Galois Onion と consensus の差分を使用。パスワードがオフなら一度だけ有効化を提案。クイック設定タイル。ペルシア語・ロシア語・中国語。

@@ -11,8 +11,10 @@
 <li>New identity: new circuits for everything opened from then on</li>
 <li>Shows the circuits in use with the countries of their relays, from a GeoIP database bundled with the app and used only on the device</li>
 <li>Rests when unused (dormant mode) to save battery</li>
-<li>Plain bridges; pluggable transports (obfs4, Snowflake, WebTunnel) are not supported yet, so where only those get through, use Tor Browser or Orbot</li>
-<li>English and Japanese</li>
+<li>WebTunnel bridges, which look like an ordinary HTTPS connection to a website, and plain bridges; enter them, or scan their QR code with a scanner app. obfs4 and Snowflake are not supported yet: where only those get through, use Tor Browser or Orbot</li>
+<li>Optionally, DNS over HTTPS for the names of WebTunnel servers</li>
+<li>A quick settings tile</li>
+<li>English, Japanese, Persian, Russian and Chinese (Simplified)</li>
 </ul>
 
 <p>A proxy does not make an ordinary browser anonymous: its fingerprint, WebRTC and cookies can still identify you. To browse anonymously, use Tor Browser.</p>
