@@ -658,8 +658,11 @@ final class TorController {
     /**
      * The protocols the network now requires of clients and this Orchid
      * lacks, as "Name=versions ...", or null when none are missing or no
-     * client runs.  Tor clients that miss one refuse to run; Rakkyo keeps
-     * going but tells the user to update.  Cheap; any thread.
+     * client runs.  Tor clients that miss one refuse to run.  Orchid 3
+     * refuses new streams then (TorConfig#getRequireClientProtocols(), left
+     * on), and Home tells the user to update.  There is no setting to go
+     * on regardless: a required protocol is one the network no longer
+     * works safely without.  Cheap; any thread.
      */
     String missingRequiredProtocols() {
         final TorClient c = client;
