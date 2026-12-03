@@ -273,4 +273,6 @@
     <string name="dns_system">ネットワークの DNS</string>
     <string name="dns_cloudflare">Cloudflare（HTTPS 経由）</string>
     <string name="dns_quad9">Quad9（HTTPS 経由）</string>
+    <string name="guide_bridges_title">Tor ネットワークが妨げられているとき</string>
+    <string name="guide_bridges_body">WebTunnel のブリッジを、bridges.torproject.org か、bridges@torproject.org へのメール、Telegram の @GetBridgesBot で入手します。設定で「ブリッジを使う」をオンにし、行を貼り付けるか、サイトに表示される QR コードを読み取ります。WebTunnel は、普通の Web サイトへの HTTPS 接続のように見えます。\n\nその Web サイトの名前は Tor が動く前に引きます。Android の「プライベート DNS」（設定 › ネットワーク）をオンにするか、Rakkyo の設定で DNS over HTTPS を選ぶと、ネットワークの DNS には見えなくなります。</string>
 </resources>

@@ -287,4 +287,6 @@
     <string name="dns_system">Network\'s DNS</string>
     <string name="dns_cloudflare">Cloudflare, over HTTPS</string>
     <string name="dns_quad9">Quad9, over HTTPS</string>
+    <string name="guide_bridges_title">Where the Tor network is blocked</string>
+    <string name="guide_bridges_body">Get WebTunnel bridges from bridges.torproject.org, by email from bridges@torproject.org, or from @GetBridgesBot on Telegram. In Settings, turn on Use bridges and paste the lines, or scan the QR code shown on the site. WebTunnel looks like an ordinary HTTPS connection to a website.\n\nThe website\'s name is looked up before Tor runs. Turn on Android\'s Private DNS (Settings › Network), or choose DNS over HTTPS in Rakkyo\'s settings, so that the network\'s DNS does not see it.</string>
 </resources>
