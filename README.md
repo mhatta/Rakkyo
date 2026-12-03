@@ -37,7 +37,7 @@ and there is another underneath, like onion routing.
   yet; where only those get through, use Tor Browser or Orbot.
 - Start at boot; a foreground service keeps the proxy running
 - A quick settings tile to connect and disconnect
-- English and Japanese
+- English, Japanese, Persian, Russian and Chinese (Simplified)
 
 ## Building
 
@@ -131,7 +131,10 @@ tools/update-geoip.sh /usr/share/tor/geoip  # or use Debian's tor-geoipdb
 ## Translations
 
 `app/src/main/res/values/strings.xml` (English) is the source;
-`values-ja/strings.xml` is Japanese.  To add a language, copy
+`values-ja/strings.xml` is Japanese.  Persian (`values-fa`), Russian
+(`values-ru`) and Chinese (Simplified, `values-zh-rCN`), for the people
+who most need bridges, were added in 1.4 and have not been checked by
+native speakers yet: corrections are welcome.  To add a language, copy
 `values/strings.xml` to `values-<language>/strings.xml` and translate it;
 leave out the strings marked `translatable="false"`.  Lint fails the build
 when a string is not translated.
