@@ -13,6 +13,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
+import android.app.ActivityManager;
 import android.content.Context;
 import android.content.pm.ApplicationInfo;
 import android.net.ConnectivityManager;
@@ -296,6 +297,8 @@ final class TorController {
         config.setSafeSocks(settings.safeSocks);
         // An hour without use and Orchid rests; the next connection wakes it.
         config.setDormantClientTimeout(1, TimeUnit.HOURS);
+        // What apps have not read yet, within this app's heap.
+        config.setMaxUnreadBytes(Limits.maxUnreadBytes(memoryClass()));
         if (settings.useBridges) {
             config.setUseBridges(true);
             for (BridgeLines.Bridge b : bridges.bridges) {
@@ -358,6 +361,12 @@ final class TorController {
         }
         client = c;
         watchNetwork();
+    }
+
+    /* The heap this app may use, in MiB (no largeHeap), or 0 if unknown. */
+    private int memoryClass() {
+        final ActivityManager am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+        return am == null ? 0 : am.getMemoryClass();
     }
 
     /*
