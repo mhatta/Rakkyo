@@ -54,7 +54,8 @@ final class SettingsPage extends MainActivity.Page {
 
     /** The text of the open bridge dialog, for the lines of a QR code; null when it is closed. */
     private EditText bridgeEdit;
-    private Row socksPort, http, httpPort, isolate, safeSocks, keepPorts, bridges, bridgeLines, boot, battery, geoip;
+    private Row socksPort, http, httpPort, isolate, safeSocks, keepPorts, bridges, bridgeLines, webTunnelDns, boot, battery,
+            geoip;
     /** The Apps section, rebuilt by refresh(): the password switch, a row per profile, "Add an app". */
     private ViewGroup apps;
 
@@ -134,6 +135,9 @@ final class SettingsPage extends MainActivity.Page {
         bridgeLines = row(section, R.string.setting_bridge_lines);
         bridgeLines.chevron();
         bridgeLines.onClick(v -> askBridges(false));
+        webTunnelDns = row(section, R.string.setting_webtunnel_dns);
+        webTunnelDns.summary(activity.getString(R.string.setting_webtunnel_dns_summary));
+        webTunnelDns.onClick(v -> askWebTunnelDns());
         boot = row(section, R.string.setting_boot);
         boot.summary(activity.getString(R.string.setting_boot_summary));
         boot.toggle(on -> prefs.setStartOnBoot(on));
@@ -185,6 +189,8 @@ final class SettingsPage extends MainActivity.Page {
             bridgeLines.noSummary();
         }
         bridgeLines.visible(prefs.isUseBridges() || n > 0);
+        webTunnelDns.value(dnsName(prefs.getWebTunnelDns()));
+        webTunnelDns.visible(prefs.isUseBridges() && !lines.webTunnelServers().isEmpty());
         boot.checked(prefs.isStartOnBoot());
         battery.visible(!isIgnoringBatteryOptimizations());
         // Passwords and isolation take effect at once; the banner offers
@@ -558,6 +564,38 @@ final class SettingsPage extends MainActivity.Page {
                     .getQuantityString(R.plurals.bridge_check_no_fingerprint, unsigned, unsigned));
         }
         return sb.length() == 0 ? null : sb.toString();
+    }
+
+    private String dnsName(DnsOverHttps.Provider provider) {
+        if (provider == null) {
+            return activity.getString(R.string.dns_system);
+        }
+        switch (provider) {
+        case CLOUDFLARE: return activity.getString(R.string.dns_cloudflare);
+        default: return activity.getString(R.string.dns_quad9);
+        }
+    }
+
+    /* How the names of WebTunnel servers are looked up: the system's resolver, or DNS over HTTPS. */
+    private void askWebTunnelDns() {
+        final DnsOverHttps.Provider[] choices = { null, DnsOverHttps.Provider.CLOUDFLARE, DnsOverHttps.Provider.QUAD9 };
+        final String[] names = new String[choices.length];
+        int checked = 0;
+        for (int i = 0; i < choices.length; i++) {
+            names[i] = dnsName(choices[i]);
+            if (choices[i] == prefs.getWebTunnelDns()) {
+                checked = i;
+            }
+        }
+        new AlertDialog.Builder(activity)
+                .setTitle(R.string.setting_webtunnel_dns)
+                .setSingleChoiceItems(names, checked, (d, which) -> {
+                    prefs.setWebTunnelDns(choices[which]);
+                    d.dismiss();
+                    refresh();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     private View padded(View content) {

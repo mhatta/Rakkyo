@@ -157,7 +157,10 @@ when a string is not translated.
   fails to start or the user closes them.
 - The app's data, entry guards included, is excluded from backups and
   device transfers.
-- Rakkyo makes no network connections of its own besides Tor's.
+- Rakkyo makes no network connections of its own besides Tor's, and,
+  if the user chooses DNS over HTTPS for WebTunnel in Settings, the
+  lookups of WebTunnel servers' names (to 1.1.1.1 or 9.9.9.9, never
+  through a proxy).
 
 ## License
 

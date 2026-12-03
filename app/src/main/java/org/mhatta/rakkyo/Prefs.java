@@ -38,6 +38,7 @@ final class Prefs {
     private static final String KEEP_PORTS = "keep_ports";
     private static final String WANTS_PAUSED = "wants_paused";
     private static final String SUGGESTED_PASSWORD = "suggested_password";
+    private static final String WEBTUNNEL_DNS = "webtunnel_dns";
     /** The version of the stored settings: absent in 1.0, 2 from 1.1. */
     private static final String SCHEMA = "schema";
     private static final int CURRENT_SCHEMA = 2;
@@ -112,9 +113,11 @@ final class Prefs {
         final boolean safeSocks;
         final boolean useBridges;
         final String bridges;
+        /** How WebTunnel servers are looked up: a DnsOverHttps.Provider, or null for the system's resolver. */
+        final DnsOverHttps.Provider webTunnelDns;
 
         Snapshot(int socksPort, int httpPort, Map<String, String> passwords, boolean isolateDest, boolean safeSocks,
-                boolean useBridges, String bridges) {
+                boolean useBridges, String bridges, DnsOverHttps.Provider webTunnelDns) {
             this.socksPort = socksPort;
             this.httpPort = httpPort;
             this.passwords = passwords;
@@ -122,6 +125,7 @@ final class Prefs {
             this.safeSocks = safeSocks;
             this.useBridges = useBridges;
             this.bridges = bridges;
+            this.webTunnelDns = webTunnelDns;
         }
 
         boolean isPasswordRequired() {
@@ -131,7 +135,7 @@ final class Prefs {
 
     Snapshot snapshot() {
         return new Snapshot(getSocksPort(), isHttpEnabled() ? getHttpPort() : 0, Profiles.passwords(getProfiles()),
-                isIsolateDest(), isSafeSocks(), isUseBridges(), getBridges());
+                isIsolateDest(), isSafeSocks(), isUseBridges(), getBridges(), getWebTunnelDns());
     }
 
     static boolean isValidPort(int port) {
@@ -232,6 +236,15 @@ final class Prefs {
 
     void setBridges(String lines) {
         sp.edit().putString(BRIDGES, lines).apply();
+    }
+
+    /** The system's resolver (null) by default: DNS over HTTPS is a choice the user makes. */
+    DnsOverHttps.Provider getWebTunnelDns() {
+        return DnsOverHttps.Provider.of(sp.getString(WEBTUNNEL_DNS, null));
+    }
+
+    void setWebTunnelDns(DnsOverHttps.Provider provider) {
+        sp.edit().putString(WEBTUNNEL_DNS, provider == null ? null : provider.name()).apply();
     }
 
     boolean isStartOnBoot() {

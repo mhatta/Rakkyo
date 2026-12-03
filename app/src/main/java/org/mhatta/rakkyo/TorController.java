@@ -33,6 +33,7 @@ import com.subgraph.orchid.TrafficInfo;
 import com.subgraph.orchid.logging.LogHandler;
 import com.subgraph.orchid.logging.Logger;
 import com.subgraph.orchid.logging.SysLog;
+import com.subgraph.orchid.transport.WebTunnelTransport;
 
 /**
  * The one Orchid client of the process: starts and stops it, and tells the
@@ -299,6 +300,10 @@ final class TorController {
         config.setMaxUnreadBytes(Limits.maxUnreadBytes(memoryClass()));
         if (settings.useBridges) {
             config.setUseBridges(true);
+            if (settings.webTunnelDns != null) {
+                // The platform's certificate authorities, and DNS over HTTPS for the server's name.
+                config.registerTransport(new WebTunnelTransport(null, new DnsOverHttps(settings.webTunnelDns)));
+            }
             // Plain and WebTunnel lines, as BridgeLines checked them.
             for (BridgeLines.Bridge b : bridges.bridges) {
                 config.addBridge(b.line);
@@ -537,7 +542,7 @@ final class TorController {
                 }
                 setStatus(new Status(s.state, s.percent, s.dormant, s.failure, s.failedPort,
                         new Prefs.Snapshot(old.socksPort, old.httpPort, now.passwords, now.isolateDest,
-                                now.safeSocks, old.useBridges, old.bridges)));
+                                now.safeSocks, old.useBridges, old.bridges, old.webTunnelDns)));
             }
         });
     }
@@ -546,7 +551,8 @@ final class TorController {
     static boolean needsRestart(Prefs.Snapshot running, Prefs.Snapshot wanted) {
         return running.socksPort != wanted.socksPort || running.httpPort != wanted.httpPort
                 || running.useBridges != wanted.useBridges
-                || (wanted.useBridges && !running.bridges.equals(wanted.bridges));
+                || (wanted.useBridges && (!running.bridges.equals(wanted.bridges)
+                        || running.webTunnelDns != wanted.webTunnelDns));
     }
 
     /* Tell Orchid when the device changes networks (Wi-Fi to mobile data, back online). */

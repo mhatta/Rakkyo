@@ -268,4 +268,9 @@
     <string name="suggest_password_message">いまは、この端末のどのアプリもプロキシを使え、そこからあなたが Tor を使っていることも分かります。パスワードを必須にすると、使えるのはパスワードを渡したアプリだけになります。パスワードと回線は、アプリごとに別になります。\n\nすでに設定したアプリは、設定 › アプリ からパスワードを渡すまで使えなくなります。パスワードを送れない Wi-Fi のプロキシ設定で使っている場合は、オフのままにしてください。</string>
     <string name="suggest_password_on">必須にする</string>
     <string name="suggest_password_keep_off">オフのまま</string>
+    <string name="setting_webtunnel_dns">WebTunnel のサーバ名の解決</string>
+    <string name="setting_webtunnel_dns_summary">サーバ名は Tor が動く前に引くので、ネットワークの DNS で最も止められやすい段です。DNS over HTTPS にすればそこからは隠れますが、名前とあなたの IP アドレスは DNS の事業者に伝わり、接続するときの名前はネットワークから見えます。Android の「プライベート DNS」でもネットワークの DNS からは隠せます。</string>
+    <string name="dns_system">ネットワークの DNS</string>
+    <string name="dns_cloudflare">Cloudflare（HTTPS 経由）</string>
+    <string name="dns_quad9">Quad9（HTTPS 経由）</string>
 </resources>

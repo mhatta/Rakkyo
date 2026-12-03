@@ -282,4 +282,9 @@
     <string name="suggest_password_message">Any app on this device can use the proxy now, and tell from it that you use Tor. With a password, only the apps you give one to can: each gets its own, and circuits of its own.\n\nApps already set up stop working until you give them their password, from Settings › Apps. Keep it off if you use the Wi-Fi proxy setting, which cannot send one.</string>
     <string name="suggest_password_on">Turn on</string>
     <string name="suggest_password_keep_off">Keep off</string>
+    <string name="setting_webtunnel_dns">Look up WebTunnel servers with</string>
+    <string name="setting_webtunnel_dns_summary">The server\'s name is looked up before Tor runs, and the network\'s DNS is the easiest place to block it. DNS over HTTPS hides the name there, but the DNS service learns it and your IP address, and the network still sees it when Rakkyo connects. Android\'s Private DNS protects the network\'s DNS too.</string>
+    <string name="dns_system">Network\'s DNS</string>
+    <string name="dns_cloudflare">Cloudflare, over HTTPS</string>
+    <string name="dns_quad9">Quad9, over HTTPS</string>
 </resources>
