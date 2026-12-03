@@ -60,8 +60,13 @@ public final class MainActivity extends Activity implements TorController.Listen
             initial = savedInstanceState.getInt(STATE_TAB, initial);
         }
         showTab(initial);
-        if (savedInstanceState == null && !new Prefs(this).isOnboarded()) {
-            askUse();
+        if (savedInstanceState == null) {
+            final Prefs prefs = new Prefs(this);
+            if (!prefs.isOnboarded()) {
+                askUse();
+            } else if (!prefs.isPasswordRequired() && !prefs.hasSuggestedPassword()) {
+                suggestPassword(prefs);
+            }
         }
     }
 
@@ -83,11 +88,35 @@ public final class MainActivity extends Activity implements TorController.Listen
                 .setNeutralButton(R.string.onboarding_wifi, (d, w) -> {
                     prefs.setPasswordRequired(false, null);
                     prefs.setHttpEnabled(true);
+                    // Chosen knowingly: not to be asked again.
+                    prefs.setSuggestedPassword();
                     prefs.setOnboarded();
                     openGuide();
                 })
                 // Back keeps the default.
                 .setOnCancelListener(d -> prefs.setOnboarded())
+                .show();
+    }
+
+    /*
+     * Once, to those who use the proxy without a password: users of 1.0,
+     * which had none by default and kept it so on update, and those who
+     * chose the Wi-Fi setting before 1.4.  Any app on the device can use
+     * such a proxy, its circuits and the ports.  Turning it on makes one
+     * profile; the apps set up so far stop working until they are given
+     * its password, so Settings › Apps is shown.
+     */
+    private void suggestPassword(final Prefs prefs) {
+        prefs.setSuggestedPassword();
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.suggest_password_title)
+                .setMessage(R.string.suggest_password_message)
+                .setPositiveButton(R.string.suggest_password_on, (d, w) -> {
+                    prefs.setPasswordRequired(true, getString(R.string.profile_default_name));
+                    TorController.get(this).applySettings();
+                    showTab(TAB_SETTINGS);
+                })
+                .setNegativeButton(R.string.suggest_password_keep_off, null)
                 .show();
     }
 

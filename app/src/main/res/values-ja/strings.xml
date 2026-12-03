@@ -264,4 +264,8 @@
     <string name="bridge_scan_prompt">ブリッジの QR コードを読み取ってください</string>
     <string name="bridge_scan_none">他のアプリから使える QR コードの読み取りアプリが入っていません。Binary Eye などを入れるか、行を貼り付けてください。読み取りアプリにはブリッジが見えるので、信頼できるものを選んでください。</string>
     <string name="bridge_scan_empty">この QR コードにはブリッジの行がありません。</string>
+    <string name="suggest_password_title">パスワードを必須にしますか？</string>
+    <string name="suggest_password_message">いまは、この端末のどのアプリもプロキシを使え、そこからあなたが Tor を使っていることも分かります。パスワードを必須にすると、使えるのはパスワードを渡したアプリだけになります。パスワードと回線は、アプリごとに別になります。\n\nすでに設定したアプリは、設定 › アプリ からパスワードを渡すまで使えなくなります。パスワードを送れない Wi-Fi のプロキシ設定で使っている場合は、オフのままにしてください。</string>
+    <string name="suggest_password_on">必須にする</string>
+    <string name="suggest_password_keep_off">オフのまま</string>
 </resources>

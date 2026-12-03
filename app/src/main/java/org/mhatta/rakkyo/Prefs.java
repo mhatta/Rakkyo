@@ -37,6 +37,7 @@ final class Prefs {
     private static final String ONBOARDED = "onboarded";
     private static final String KEEP_PORTS = "keep_ports";
     private static final String WANTS_PAUSED = "wants_paused";
+    private static final String SUGGESTED_PASSWORD = "suggested_password";
     /** The version of the stored settings: absent in 1.0, 2 from 1.1. */
     private static final String SCHEMA = "schema";
     private static final int CURRENT_SCHEMA = 2;
@@ -277,6 +278,15 @@ final class Prefs {
 
     void setAskedForNotifications() {
         sp.edit().putBoolean(ASKED_NOTIFICATIONS, true).apply();
+    }
+
+    /** Whether the user was asked, once, to turn on the password (see MainActivity#suggestPassword). */
+    boolean hasSuggestedPassword() {
+        return sp.getBoolean(SUGGESTED_PASSWORD, false);
+    }
+
+    void setSuggestedPassword() {
+        sp.edit().putBoolean(SUGGESTED_PASSWORD, true).apply();
     }
 
     /** Whether the first-run choice (which apps will use the proxy) was made. */

@@ -278,4 +278,8 @@
     <string name="bridge_scan_prompt">Scan the QR code of the bridges</string>
     <string name="bridge_scan_none">No QR code scanner that other apps can use is installed. Install one, such as Binary Eye, or paste the lines. The scanner app sees the bridges, so choose one you trust.</string>
     <string name="bridge_scan_empty">The QR code holds no bridge lines.</string>
+    <string name="suggest_password_title">Require a password?</string>
+    <string name="suggest_password_message">Any app on this device can use the proxy now, and tell from it that you use Tor. With a password, only the apps you give one to can: each gets its own, and circuits of its own.\n\nApps already set up stop working until you give them their password, from Settings › Apps. Keep it off if you use the Wi-Fi proxy setting, which cannot send one.</string>
+    <string name="suggest_password_on">Turn on</string>
+    <string name="suggest_password_keep_off">Keep off</string>
 </resources>
