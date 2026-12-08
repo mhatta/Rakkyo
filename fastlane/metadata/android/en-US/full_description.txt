@@ -8,10 +8,11 @@
 <li>While disconnected, the ports are kept and refuse connections, so that no other app can take them</li>
 <li>Warns when an app looks host names up outside Tor</li>
 <li>Separate circuits per destination host (IsolateDestAddr)</li>
+<li>IPv6 destinations, through exits that allow them</li>
 <li>New identity: new circuits for everything opened from then on</li>
-<li>Shows the circuits in use with the countries of their relays, from a GeoIP database bundled with the app and used only on the device</li>
+<li>Shows the circuits in use with the countries of their relays, from a GeoIP database bundled with the app and used only on the device; tap a relay for its Tor version, bandwidth and flags, and see the apps' streams on each circuit</li>
 <li>Rests when unused (dormant mode) to save battery</li>
-<li>WebTunnel bridges, which look like an ordinary HTTPS connection to a website, and plain bridges; enter them, or scan their QR code with a scanner app. obfs4 and Snowflake are not supported yet: where only those get through, use Tor Browser or Orbot</li>
+<li>WebTunnel bridges, which look like an ordinary HTTPS connection to a website, and plain bridges; enter them, or scan their QR code with a scanner app. obfs4 and Snowflake are not supported yet: where only those get through, use Tor Browser or Orbot. When bridges do not get through, Rakkyo says why and what to try</li>
 <li>Optionally, DNS over HTTPS for the names of WebTunnel servers</li>
 <li>A quick settings tile</li>
 <li>English, Japanese, Persian, Russian and Chinese (Simplified)</li>

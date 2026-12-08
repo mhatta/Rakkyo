@@ -106,7 +106,7 @@ dce02131fc9e7ba250380fbd477211d169fe756f22740aa6e8f43a2ee7dbd2db
 ```
 
 ```sh
-apksigner verify --print-certs Rakkyo-1.4.0.apk   # "certificate SHA-256 digest"
+apksigner verify --print-certs Rakkyo-1.5.0.apk   # "certificate SHA-256 digest"
 sha256sum -c SHA256SUMS && gpg --verify SHA256SUMS.asc SHA256SUMS
 ```
 

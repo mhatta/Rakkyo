@@ -1,5 +1,56 @@
 # Changelog
 
+## 1.5.0 (unreleased)
+
+With Orchid 3.2.0.  Orchid 3.1.1 and 3.2.0 come in together.
+
+### Orchid 3.1.1 and 3.2.0
+
+- Every stream keeps to a deadline (2 minutes, as Tor), to onion services
+  too, and a name that three exits cannot resolve fails at once: an app
+  no longer waits until it gives up.
+- The first start is about 10 seconds shorter, and Counter Galois Onion
+  takes about a quarter of the CPU time it did.
+- SOCKS RESOLVE, and IPv6 destinations through exits that allow them.
+- The family certificates of relays are checked.
+
+### Connecting
+
+- While Rakkyo connects through bridges that fail, Home says why (the
+  server's name cannot be looked up, the bridge cannot be reached, times
+  out, or answers wrongly) and what to try: DNS over HTTPS, or other
+  bridges.  No bridge or address is shown.
+- Settings › Privacy › IPv6 destinations: on by default; off for IPv4
+  only, as before.
+- A bridge line whose WebTunnel server is written as "localhost.",
+  "127.1" or another spelling of a local address is now marked as local,
+  as "localhost" and "127.0.0.1" were.
+- After a change of ports or bridges, a pause or a reconnect, the old
+  client's threads end before the new client starts; before, each restart
+  left some behind for as long as the app ran.
+
+### Circuits
+
+- Tap a relay to see its Tor version, bandwidth and flags (not its name,
+  fingerprint or address).
+- Each circuit lists the apps' streams on it: the kind, the port and the
+  age.  Where they go, only while "Show where streams go" is on; it is
+  off again when you leave the tab, and the screen cannot be captured.
+
+### Other
+
+- F-Droid's listing in Persian, Russian and Chinese (Simplified).
+
+### Known limitations
+
+- Orchid 3.2.0 passes on whatever an exit answers to a SOCKS RESOLVE,
+  internal addresses included.  An app that resolves names through the
+  proxy and then connects outside it could be sent to its own network;
+  connections through the proxy to internal addresses are still refused.
+  Orchid will drop such answers, as Tor does.
+- The Persian, Russian and Chinese translations are not yet checked by
+  native speakers.
+
 ## 1.4.0 (2026-12-03)
 
 With Orchid 3.1.0.  1.3 was not released; its changes are here.

@@ -1,0 +1,1 @@
+With Orchid 3.2.0: faster first start, deadlines for every stream, IPv6 destinations (a setting, on by default). Home says why bridges do not get through. Circuits: tap a relay for its version and flags; the apps' streams, with hosts only when asked. Stopped clients no longer leave threads behind.
