@@ -1,0 +1,22 @@
+<p>Rakkyo 在您的设备上运行一个代理，把其他应用的连接通过 Tor™ 网络发送出去。支持 SOCKS5 代理的应用，以及 Android 的 Wi-Fi 代理设置（HTTP CONNECT），都可以使用它。</p>
+
+<p>Rakkyo 基于 <a href="https://github.com/mhatta/Orchid">Orchid</a>，一个用 Java 编写的 Tor 客户端。它不需要原生代码，不需要 root，也不占用 VPN 位置。</p>
+
+<ul>
+<li>位于 127.0.0.1 的 SOCKS5 代理（默认端口 9150），以及用于 Wi-Fi 代理设置的 HTTP CONNECT 代理（端口 8118，默认关闭）</li>
+<li>每个应用一个随机密码，默认必需：设备上的其他应用无法使用该代理，并且每个应用都有自己的线路</li>
+<li>断开连接时，端口仍被保留并拒绝连接，使其他应用无法占用它们</li>
+<li>当应用在 Tor 之外查询主机名时发出警告</li>
+<li>按目标主机分隔线路（IsolateDestAddr）</li>
+<li>新身份：此后打开的所有连接都使用新线路</li>
+<li>显示正在使用的线路及其中继所在的国家/地区，数据来自应用内置、仅在设备上使用的 GeoIP 数据库</li>
+<li>不使用时进入休眠（休眠模式）以节省电量</li>
+<li>WebTunnel 网桥（看起来像是访问网站的普通 HTTPS 连接）和普通网桥；可以手动输入，或用扫码应用扫描其二维码。暂不支持 obfs4 和 Snowflake：在只有它们能连通的地方，请使用 Tor Browser 或 Orbot</li>
+<li>可选：用 DNS over HTTPS 解析 WebTunnel 服务器的名称</li>
+<li>快速设置图块</li>
+<li>英语、日语、波斯语、俄语和简体中文</li>
+</ul>
+
+<p>代理并不能让普通浏览器变得匿名：浏览器指纹、WebRTC 和 Cookie 仍可能暴露您的身份。如需匿名浏览，请使用 Tor Browser。</p>
+
+<p>“Tor”是 The Tor Project 的商标；保留所有权利。本产品未获得 Tor Project 的认可或赞助，也与其无关联。Rakkyo 不包含任何 Tor 软件：它使用 Orchid——Tor 协议的一个独立实现。官方 Tor 软件可在 <a href="https://www.torproject.org/">torproject.org</a> 获取。</p>
