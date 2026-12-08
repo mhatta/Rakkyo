@@ -50,7 +50,7 @@ Requirements: JDK 17 or later, and the Android SDK (Android Studio, or
 ./gradlew lintDebug                # also fails on a missing translation
 ```
 
-Rakkyo depends on `org.mhatta:orchid:3.1.0` from Maven Central.  To build
+Rakkyo depends on `org.mhatta:orchid:3.2.0` from Maven Central.  To build
 against a local checkout of Orchid instead (to change both at once):
 
 ```sh
