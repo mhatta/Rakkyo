@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.5.0 (unreleased)
+## 1.5.0 (2026-12-08)
 
 With Orchid 3.2.0.  Orchid 3.1.1 and 3.2.0 come in together.
 
