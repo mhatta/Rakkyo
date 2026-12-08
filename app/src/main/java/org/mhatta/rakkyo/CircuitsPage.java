@@ -6,6 +6,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Handler;
 import android.os.Looper;
@@ -14,20 +15,26 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.Switch;
 import android.widget.TextView;
 
 import com.subgraph.orchid.CircuitInfo;
 import com.subgraph.orchid.GuardInfo;
 import com.subgraph.orchid.RelayInfo;
+import com.subgraph.orchid.StreamInfo;
 
 /**
  * The Circuits tab: the circuits Orchid uses, with the country of each
- * relay, and a summary of the entry guards.
+ * relay, the apps' streams on them, and a summary of the entry guards.
  *
- * <p>Only country codes are shown here: no fingerprints or nicknames, and
- * never the destination of a stream (Orchid's CircuitInfo does not carry
- * it, not even for onion services).  Directory circuits are left out; they
- * would show the guards once more.
+ * <p>No relay's fingerprint, nickname or address is shown: a hop shows its
+ * country, and when tapped, the relay's Tor version, bandwidth and flags
+ * (Orchid 3.2's RelayInfo).  A stream shows its kind, port and age; where
+ * it goes (the host) only while "Show where streams go" is on, which is
+ * off whenever the tab is left.  The window cannot be captured while the
+ * tab is shown (MainActivity), and nothing here is logged.  Onion services'
+ * addresses are never shown (Orchid's StreamInfo does not carry them).
+ * Directory circuits are left out; they would show the guards once more.
  */
 final class CircuitsPage extends MainActivity.Page {
     private static final long INTERVAL = 2000;
@@ -41,6 +48,10 @@ final class CircuitsPage extends MainActivity.Page {
     private final View guardCard;
     private final TextView guardSummary;
     private final View guardBlocked;
+    private final View destinationsRow;
+    private final Switch destinationsSwitch;
+    /** Show the hosts of streams: off by default, and again when the tab is left. */
+    private boolean showDestinations;
     private TorController.Status status;
     private boolean shown;
     /** What the list shows now, to rebuild it only when something changed. */
@@ -64,6 +75,13 @@ final class CircuitsPage extends MainActivity.Page {
         guardCard = find(R.id.guard_card);
         guardSummary = find(R.id.guard_summary);
         guardBlocked = find(R.id.guard_blocked);
+        destinationsRow = find(R.id.destinations_row);
+        destinationsSwitch = find(R.id.destinations_switch);
+        destinationsSwitch.setOnCheckedChangeListener((b, on) -> {
+            showDestinations = on;
+            shownKey = "";
+            query();
+        });
         find(R.id.guard_set_up_bridges).setOnClickListener(v -> activity.showTab(MainActivity.TAB_SETTINGS));
         find(R.id.guard_details).setOnClickListener(v ->
                 activity.startActivity(new Intent(activity, GuardsActivity.class)));
@@ -80,6 +98,8 @@ final class CircuitsPage extends MainActivity.Page {
     void onHidden() {
         shown = false;
         handler.removeCallbacks(poll);
+        // Not left on for the next time the tab is opened
+        destinationsSwitch.setChecked(false);
     }
 
     @Override
@@ -91,6 +111,7 @@ final class CircuitsPage extends MainActivity.Page {
             empty.setText(R.string.circuits_not_connected);
             UiUtil.show(empty, true);
             UiUtil.show(guardCard, false);
+            UiUtil.show(destinationsRow, false);
         } else if (shown) {
             query();
         }
@@ -128,9 +149,16 @@ final class CircuitsPage extends MainActivity.Page {
             for (RelayInfo r : c.getPath()) {
                 key.append(r.getCountryCode());
             }
+            for (StreamInfo s : Streams.shown(c.getStreams())) {
+                key.append(s.getKind()).append(s.getPort()).append(ageText(s.getAgeMillis()));
+                if (showDestinations) {
+                    key.append(s.getHost());
+                }
+            }
             key.append('|');
         }
         UiUtil.show(empty, circuits.isEmpty());
+        UiUtil.show(destinationsRow, !circuits.isEmpty());
         empty.setText(R.string.circuits_none);
         if (key.toString().equals(shownKey)) {
             return;
@@ -172,9 +200,11 @@ final class CircuitsPage extends MainActivity.Page {
         for (int i = 0; i < path.size(); i++) {
             final View hop = inflater.inflate(R.layout.item_hop, hops, false);
             final String role = activity.getString(role(c, i, path.size()));
-            final String cc = path.get(i).getCountryCode();
+            final RelayInfo relay = path.get(i);
+            final String cc = relay.getCountryCode();
             ((TextView) hop.findViewById(R.id.hop_role)).setText(role);
             ((TextView) hop.findViewById(R.id.hop_cc)).setText(cc == null ? "??" : cc);
+            hop.setOnClickListener(x -> showRelay(role, relay));
             hops.addView(hop);
             spoken.append(", ").append(role).append(' ').append(countryName(cc));
             if (i < path.size() - 1) {
@@ -191,12 +221,76 @@ final class CircuitsPage extends MainActivity.Page {
         }
         hops.setContentDescription(spoken);
         for (int i = 0; i < hops.getChildCount(); i++) {
-            hops.getChildAt(i).setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+            final View child = hops.getChildAt(i);
+            if (child.hasOnClickListeners()) {
+                // Each hop opens its relay's details, also with TalkBack
+                child.setContentDescription(activity.getString(R.string.cd_relay_details));
+                child.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+            } else {
+                child.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+            }
         }
         hops.setFocusable(true);
 
         ((TextView) v.findViewById(R.id.circuit_detail)).setText(detail(c));
+        final TextView streams = v.findViewById(R.id.circuit_streams);
+        final String streamText = streams(c);
+        UiUtil.show(streams, !streamText.isEmpty());
+        streams.setText(streamText);
         return v;
+    }
+
+    /* One line per stream of the apps: kind, where to (host only if asked for), age */
+    private String streams(CircuitInfo c) {
+        final StringBuilder sb = new StringBuilder();
+        for (StreamInfo s : Streams.shown(c.getStreams())) {
+            final String host = Streams.host(s, showDestinations);
+            final String target = host != null ? host
+                    : s.getPort() > 0 ? activity.getString(R.string.stream_port, s.getPort()) : "";
+            final int kind;
+            switch (s.getKind()) {
+            case RESOLVE: kind = R.string.stream_resolve; break;
+            case ONION_SERVICE: kind = R.string.stream_onion; break;
+            default: kind = R.string.stream_exit; break;
+            }
+            if (sb.length() > 0) {
+                sb.append('\n');
+            }
+            sb.append(activity.getString(kind, target).trim()).append(" · ").append(ageText(s.getAgeMillis()));
+        }
+        return sb.toString();
+    }
+
+    private String ageText(long millis) {
+        final long seconds = millis / 1000;
+        return seconds < 60 ? activity.getString(R.string.stream_age_seconds, (int) seconds)
+                : activity.getString(R.string.stream_age_minutes, (int) Math.min(Integer.MAX_VALUE, seconds / 60));
+    }
+
+    /*
+     * What the consensus says of a relay, without what identifies it: no
+     * nickname, fingerprint or address (the window cannot be captured, but
+     * the guard in particular identifies this device for months).
+     */
+    private void showRelay(String role, RelayInfo r) {
+        final String unknown = activity.getString(R.string.relay_unknown);
+        final StringBuilder sb = new StringBuilder();
+        sb.append(activity.getString(R.string.relay_country, r.getCountryCode() == null ? unknown
+                : countryName(r.getCountryCode()) + " (" + r.getCountryCode().toUpperCase(Locale.ROOT) + ")"));
+        sb.append('\n').append(activity.getString(R.string.relay_version,
+                r.getVersion() == null ? unknown : r.getVersion()));
+        sb.append('\n').append(activity.getString(R.string.relay_bandwidth, r.getBandwidth() < 0 ? unknown
+                : Formats.bytes(r.getBandwidth() * 1024L, Locale.getDefault())));
+        sb.append('\n').append(activity.getString(R.string.relay_flags,
+                r.getFlags().isEmpty() ? unknown : android.text.TextUtils.join(", ", r.getFlags())));
+        sb.append("\n\n").append(activity.getString(R.string.relay_details_note));
+        final AlertDialog dialog = new AlertDialog.Builder(activity)
+                .setTitle(role)
+                .setMessage(sb)
+                .setPositiveButton(android.R.string.ok, null)
+                .create();
+        UiUtil.secure(dialog);
+        dialog.show();
     }
 
     private int purpose(CircuitInfo c) {

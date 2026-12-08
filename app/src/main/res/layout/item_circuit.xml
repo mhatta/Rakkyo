@@ -48,4 +48,14 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp" />
+
+    <TextView
+        android:id="@+id/circuit_streams"
+        style="@style/Text.Caption"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:lineSpacingMultiplier="1.2"
+        android:textColor="@color/text_secondary"
+        android:visibility="gone" />
 </LinearLayout>
