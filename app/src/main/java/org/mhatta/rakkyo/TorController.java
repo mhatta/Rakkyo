@@ -39,7 +39,8 @@ import com.subgraph.orchid.transport.WebTunnelTransport;
  * The one Orchid client of the process: starts and stops it, and tells the
  * UI and the foreground service how it is doing.
  *
- * <p>A TorClient cannot be restarted, so each connection gets a new one.
+ * <p>A TorClient cannot be restarted, so each connection gets a new one,
+ * and the old one's threads are waited for before it (see {@link #retire}).
  * Starting and stopping run on a thread of their own; queries that may be
  * slow ({@link TorClient#getCircuits()}, which loads the GeoIP database on
  * first use) run on another, so that they never wait behind a stop.
@@ -49,6 +50,8 @@ final class TorController {
     private static final String TAG = "Rakkyo";
     /** The proxies listen on the loopback address only. */
     static final String LISTEN_ADDRESS = "127.0.0.1";
+    /** How long a stopped client's threads are waited for (as TorClient#close()). */
+    private static final long RETIRE_WAIT_SECONDS = 10;
 
     /**
      * PAUSED: no client, but the proxy ports stay bound and every
@@ -337,7 +340,7 @@ final class TorController {
         } catch (RuntimeException e) {
             Log.e(TAG, "Orchid failed to start", e);
             generation++;
-            c.stop();
+            retire(c);
             closePorts();
             setStatus(new Status(State.FAILED, 0, false, Failure.OTHER, 0, null));
             return;
@@ -353,7 +356,7 @@ final class TorController {
             // TorException, or IllegalStateException if the client stopped meanwhile
             Log.w(TAG, "Cannot accept on the proxy ports: " + e.getMessage());
             generation++;
-            c.stop();
+            retire(c);
             closePorts();
             setStatus(new Status(State.FAILED, 0, false, Failure.OTHER, 0, null));
             return;
@@ -490,11 +493,31 @@ final class TorController {
         client = null;
         unwatchNetwork();
         setStatus(new Status(State.STOPPING, 0, false, null, 0, null));
-        c.stop();
+        retire(c);
         if (next != State.STOPPING) {
             closePorts();
         }
         setStatus(new Status(next, 0, false, failure, failedPort, null));
+    }
+
+    /*
+     * Stop a client and wait for its threads to end (Orchid 3.2), so that
+     * a change of settings, a pause or a reconnect does not leave a
+     * stopped client's circuit builders and connections behind; before 3.2
+     * they stayed until the process ended, and each restart added some.
+     * On the control thread only (never the main thread): the wait is
+     * usually a fraction of a second, at most RETIRE_WAIT_SECONDS.  The
+     * proxy ports are not closed by this (see stopOnControlThread).
+     */
+    private static void retire(TorClient c) {
+        c.stop();
+        try {
+            if (!c.awaitTermination(RETIRE_WAIT_SECONDS, TimeUnit.SECONDS)) {
+                Log.w(TAG, "Some threads of the stopped client are still running");
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     /**
