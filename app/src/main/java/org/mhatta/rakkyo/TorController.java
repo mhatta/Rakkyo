@@ -297,6 +297,7 @@ final class TorController {
         config.setSocksPasswords(settings.passwords);
         config.setIsolateDestAddr(settings.isolateDest);
         config.setSafeSocks(settings.safeSocks);
+        config.setIPv6Traffic(settings.ipv6Traffic);
         // An hour without use and Orchid rests; the next connection wakes it.
         config.setDormantClientTimeout(1, TimeUnit.HOURS);
         // What apps have not read yet, within this app's heap.
@@ -523,7 +524,8 @@ final class TorController {
     /**
      * Apply the current settings to the running client, where it can take
      * them without a restart: the passwords (profiles), the isolation by
-     * destination and SafeSocks, which Orchid reads for each new request.
+     * destination, SafeSocks and IPv6Traffic, which Orchid reads for each
+     * new request.
      * The connections of a profile that was removed or given a new
      * password are closed (Orchid 2.11.0), since its old password would
      * otherwise keep them open; others stay as they are.  The rest (ports,
@@ -549,13 +551,14 @@ final class TorController {
                 final Prefs.Snapshot now = prefs.snapshot();
                 final Prefs.Snapshot old = s.settings;
                 if (now.passwords.equals(old.passwords) && now.isolateDest == old.isolateDest
-                        && now.safeSocks == old.safeSocks) {
+                        && now.safeSocks == old.safeSocks && now.ipv6Traffic == old.ipv6Traffic) {
                     return;
                 }
                 final TorConfig config = c.getConfig();
                 config.setSocksPasswords(now.passwords);
                 config.setIsolateDestAddr(now.isolateDest);
                 config.setSafeSocks(now.safeSocks);
+                config.setIPv6Traffic(now.ipv6Traffic);
                 int closed = 0;
                 for (String profile : Profiles.toDisconnect(old.passwords, now.passwords)) {
                     closed += c.closeProxyConnections(profile);
@@ -565,7 +568,7 @@ final class TorController {
                 }
                 setStatus(new Status(s.state, s.percent, s.dormant, s.failure, s.failedPort,
                         new Prefs.Snapshot(old.socksPort, old.httpPort, now.passwords, now.isolateDest,
-                                now.safeSocks, old.useBridges, old.bridges, old.webTunnelDns)));
+                                now.safeSocks, now.ipv6Traffic, old.useBridges, old.bridges, old.webTunnelDns)));
             }
         });
     }

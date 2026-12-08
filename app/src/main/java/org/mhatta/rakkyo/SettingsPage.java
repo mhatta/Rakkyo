@@ -54,7 +54,7 @@ final class SettingsPage extends MainActivity.Page {
 
     /** The text of the open bridge dialog, for the lines of a QR code; null when it is closed. */
     private EditText bridgeEdit;
-    private Row socksPort, http, httpPort, isolate, safeSocks, keepPorts, bridges, bridgeLines, webTunnelDns, boot, battery,
+    private Row socksPort, http, httpPort, isolate, safeSocks, ipv6, keepPorts, bridges, bridgeLines, webTunnelDns, boot, battery,
             geoip;
     /** The Apps section, rebuilt by refresh(): the password switch, a row per profile, "Add an app". */
     private ViewGroup apps;
@@ -108,6 +108,12 @@ final class SettingsPage extends MainActivity.Page {
         safeSocks.summary(activity.getString(R.string.setting_safe_socks_summary));
         safeSocks.toggle(on -> {
             prefs.setSafeSocks(on);
+            refresh();
+        });
+        ipv6 = row(section, R.string.setting_ipv6);
+        ipv6.summary(activity.getString(R.string.setting_ipv6_summary));
+        ipv6.toggle(on -> {
+            prefs.setIpv6Traffic(on);
             refresh();
         });
         keepPorts = row(section, R.string.setting_keep_ports);
@@ -174,6 +180,7 @@ final class SettingsPage extends MainActivity.Page {
         refreshApps();
         isolate.checked(prefs.isIsolateDest());
         safeSocks.checked(prefs.isSafeSocks());
+        ipv6.checked(prefs.isIpv6Traffic());
         keepPorts.checked(prefs.isKeepPorts());
         bridges.checked(prefs.isUseBridges());
         final BridgeLines.Result lines = BridgeLines.parse(prefs.getBridges());

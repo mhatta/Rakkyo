@@ -250,6 +250,8 @@
     <string name="list_separator">、</string>
     <string name="setting_safe_socks">IP アドレス指定の接続を断る</string>
     <string name="setting_safe_socks_summary">IP アドレスだけを指定するアプリは、ネットワークから見える形で名前を自分で調べています。断るとそうしたアプリは失敗するようになります。意図して IP アドレスに接続するアプリも失敗します。</string>
+    <string name="setting_ipv6">IPv6 の宛先</string>
+    <string name="setting_ipv6_summary">IPv6 のアドレスしかないサイトや、IPv6 のアドレスを渡すアプリのために、出口が IPv6 で接続するのを許します。オフにすると、1.5.0 より前と同じく IPv4 だけになります。</string>
     <string name="profile_address_only">IP アドレス指定 %d</string>
     <plurals name="leak_text">
         <item quantity="other">接続してから %d 件の接続が、ホスト名ではなく IP アドレスだけを指定しました。そのアプリは Tor の外で名前を自分で調べたため、使っているネットワークからはどのサイトか分かりました。名前の解決をプロキシに任せる設定（リモート DNS、socks5h などと呼ばれます）にしてください。</item>

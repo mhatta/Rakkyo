@@ -25,6 +25,8 @@ and there is another underneath, like onion routing.
   no other app can take them
 - Warns when an app looks host names up outside Tor (gives only an IP
   address); can refuse such connections (SafeSocks)
+- IPv6 destinations through exits that allow them (Tor's IPv6Traffic), on
+  by default
 - New identity (at most once every 10 seconds, as in Tor)
 - The circuits in use, with the country of each relay; entry guards on a
   screen that cannot be captured in screenshots

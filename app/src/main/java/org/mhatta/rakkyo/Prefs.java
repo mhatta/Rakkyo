@@ -29,6 +29,7 @@ final class Prefs {
     private static final String PROFILES = "profiles";
     private static final String ISOLATE_DEST = "isolate_dest";
     private static final String SAFE_SOCKS = "safe_socks";
+    private static final String IPV6_TRAFFIC = "ipv6_traffic";
     private static final String USE_BRIDGES = "use_bridges";
     private static final String BRIDGES = "bridges";
     private static final String START_ON_BOOT = "start_on_boot";
@@ -111,18 +112,21 @@ final class Prefs {
         final boolean isolateDest;
         /** Refuse requests that give only an IP address (Tor's SafeSocks). */
         final boolean safeSocks;
+        /** Let exits connect over IPv6 (Tor's IPv6Traffic, Orchid 3.2). */
+        final boolean ipv6Traffic;
         final boolean useBridges;
         final String bridges;
         /** How WebTunnel servers are looked up: a DnsOverHttps.Provider, or null for the system's resolver. */
         final DnsOverHttps.Provider webTunnelDns;
 
         Snapshot(int socksPort, int httpPort, Map<String, String> passwords, boolean isolateDest, boolean safeSocks,
-                boolean useBridges, String bridges, DnsOverHttps.Provider webTunnelDns) {
+                boolean ipv6Traffic, boolean useBridges, String bridges, DnsOverHttps.Provider webTunnelDns) {
             this.socksPort = socksPort;
             this.httpPort = httpPort;
             this.passwords = passwords;
             this.isolateDest = isolateDest;
             this.safeSocks = safeSocks;
+            this.ipv6Traffic = ipv6Traffic;
             this.useBridges = useBridges;
             this.bridges = bridges;
             this.webTunnelDns = webTunnelDns;
@@ -135,7 +139,7 @@ final class Prefs {
 
     Snapshot snapshot() {
         return new Snapshot(getSocksPort(), isHttpEnabled() ? getHttpPort() : 0, Profiles.passwords(getProfiles()),
-                isIsolateDest(), isSafeSocks(), isUseBridges(), getBridges(), getWebTunnelDns());
+                isIsolateDest(), isSafeSocks(), isIpv6Traffic(), isUseBridges(), getBridges(), getWebTunnelDns());
     }
 
     static boolean isValidPort(int port) {
@@ -220,6 +224,20 @@ final class Prefs {
 
     void setSafeSocks(boolean value) {
         sp.edit().putBoolean(SAFE_SOCKS, value).apply();
+    }
+
+    /*
+     * On by default, as in Tor (IPv6Traffic) and Orchid 3.2: sites with
+     * only an IPv6 address, and apps that give one, can be reached.  Off,
+     * exits connect over IPv4 only and IPv6 addresses are refused, as up
+     * to 1.4.
+     */
+    boolean isIpv6Traffic() {
+        return sp.getBoolean(IPV6_TRAFFIC, true);
+    }
+
+    void setIpv6Traffic(boolean value) {
+        sp.edit().putBoolean(IPV6_TRAFFIC, value).apply();
     }
 
     boolean isUseBridges() {

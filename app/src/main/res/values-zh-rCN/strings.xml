@@ -250,6 +250,8 @@
     <string name="list_separator">"、"</string>
     <string name="setting_safe_socks">拒绝按 IP 地址的连接</string>
     <string name="setting_safe_socks_summary">只给出 IP 地址的应用已自行解析了主机名，网络可以看到。拒绝后，这类应用会直接失败；有意连接 IP 地址的应用也会失败。</string>
+    <string name="setting_ipv6">IPv6 目标地址</string>
+    <string name="setting_ipv6_summary">允许出口节点通过 IPv6 连接，适用于只有 IPv6 地址的网站以及提供 IPv6 地址的应用。关闭后仅使用 IPv4，与 1.5.0 之前相同。</string>
     <string name="profile_address_only">%d 次按 IP 地址</string>
     <plurals name="leak_text">
         <item quantity="other">连接以来有 %d 次连接只给出了 IP 地址而不是主机名：应用在 Tor 之外自行解析了名称，因此你所在的网络可以看到访问的是哪些网站。请将该应用设为通过代理解析主机名（通常称为远程 DNS 或 socks5h）。</item>
