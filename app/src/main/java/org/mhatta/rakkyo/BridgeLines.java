@@ -243,14 +243,27 @@ final class BridgeLines {
      * a local resolver knows.  A bridge line from someone else should not
      * point there (Orchid would open a TLS connection to it).  Names are
      * not looked up.
+     *
+     * A resolver ignores a final dot ("localhost.", "router.local."), and
+     * reads a name of numbers as an address in the forms inet_aton()
+     * accepts ("127.1", "2130706433", "0x7f.0.0.1", "0177.0.0.1"): so is
+     * the host read here.
      */
     static boolean isLocalHost(String host) {
-        final String h = host.toLowerCase(Locale.ROOT);
-        if (h.equals("localhost") || h.endsWith(".localhost") || h.endsWith(".local") || h.endsWith(".lan")
-                || h.endsWith(".internal") || h.endsWith(".home.arpa") || h.indexOf('.') < 0 && h.indexOf(':') < 0) {
+        String h = host.toLowerCase(Locale.ROOT);
+        while (h.endsWith(".")) {
+            h = h.substring(0, h.length() - 1);
+        }
+        if (h.isEmpty() || h.equals("localhost") || h.endsWith(".localhost") || h.endsWith(".local") || h.endsWith(".lan")
+                || h.endsWith(".internal") || h.endsWith(".home.arpa") || h.indexOf('.') < 0 && h.indexOf(':') < 0
+                        && numericIPv4(h) == null) {
             return true;
         }
-        if (!h.matches("\\d{1,3}(\\.\\d{1,3}){3}") && !h.matches("[0-9a-f:.]*:[0-9a-f:.]*")) {
+        final Inet4Address numeric = numericIPv4(h);
+        if (numeric != null) {
+            return isLocalAddress(numeric);
+        }
+        if (!h.matches("[0-9a-f:.]*:[0-9a-f:.]*")) {
             return false;
         }
         try {
@@ -258,6 +271,53 @@ final class BridgeLines {
             return isLocalAddress(InetAddress.getByName(h));
         } catch (UnknownHostException e) {
             return false;
+        }
+    }
+
+    /*
+     * A name of 1 to 4 numbers separated by dots, read as inet_aton() does
+     * (each number decimal, octal with a leading 0, or hex with 0x; the
+     * last fills the remaining bytes), or null if it is not one.
+     */
+    static Inet4Address numericIPv4(String s) {
+        final String[] parts = s.split("\\.", -1);
+        if (parts.length > 4) {
+            return null;
+        }
+        final long[] v = new long[parts.length];
+        for (int i = 0; i < parts.length; i++) {
+            final String p = parts[i];
+            try {
+                if (p.matches("0[xX][0-9a-fA-F]+")) {
+                    v[i] = Long.parseLong(p.substring(2), 16);
+                } else if (p.matches("0[0-7]*")) {
+                    v[i] = p.length() == 1 ? 0 : Long.parseLong(p.substring(1), 8);
+                } else if (p.matches("[1-9][0-9]*")) {
+                    v[i] = Long.parseLong(p);
+                } else {
+                    return null;
+                }
+            } catch (NumberFormatException e) {
+                return null;   // longer than a long: not an address
+            }
+        }
+        long value = 0;
+        for (int i = 0; i < v.length - 1; i++) {
+            if (v[i] > 0xff) {
+                return null;
+            }
+            value |= v[i] << (8 * (3 - i));
+        }
+        final long last = v[v.length - 1];
+        if (last >= (1L << (8 * (4 - (v.length - 1))))) {
+            return null;
+        }
+        value |= last;
+        final byte[] b = { (byte) (value >> 24), (byte) (value >> 16), (byte) (value >> 8), (byte) value };
+        try {
+            return (Inet4Address) InetAddress.getByAddress(b);
+        } catch (UnknownHostException e) {
+            return null;
         }
     }
 

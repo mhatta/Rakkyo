@@ -90,6 +90,42 @@ public class BridgeLinesTest {
     }
 
     @Test
+    public void localHostsAsAResolverReadsThem() {
+        // A final dot, which resolvers ignore
+        assertTrue(BridgeLines.isLocalHost("localhost."));
+        assertTrue(BridgeLines.isLocalHost("router.local."));
+        assertTrue(BridgeLines.isLocalHost("127.0.0.1."));
+        assertTrue(BridgeLines.isLocalHost("."));
+        // Numbers that inet_aton() reads as addresses
+        assertTrue(BridgeLines.isLocalHost("127.1"));
+        assertTrue(BridgeLines.isLocalHost("2130706433"));
+        assertTrue(BridgeLines.isLocalHost("0x7f.0.0.1"));
+        assertTrue(BridgeLines.isLocalHost("0177.0.0.1"));
+        assertTrue(BridgeLines.isLocalHost("10.1"));
+        assertTrue(BridgeLines.isLocalHost("192.168.257"));
+        assertTrue(BridgeLines.isLocalHost("0"));
+        // A line with such a host is refused (by Orchid's check) or marked local
+        for (String host : new String[] { "127.1", "localhost.", "router.local.", "2130706433" }) {
+            final BridgeLines.Result r = BridgeLines.parse("webtunnel 192.0.2.1:443 url=https://" + host + "/p");
+            assertTrue(host, r.problem != null || r.bridges.get(0).local);
+            final BridgeLines.Result viaAddr = BridgeLines.parse(
+                    "webtunnel 192.0.2.1:443 url=https://example.com/p addr=" + host + ":443");
+            assertTrue(host, viaAddr.problem != null || viaAddr.bridges.get(0).local);
+        }
+        // Public, in any form
+        assertFalse(BridgeLines.isLocalHost("3232235777.example.com"));
+        assertFalse(BridgeLines.isLocalHost("0xc0.0.2.1"));          // 192.0.2.1
+        assertFalse(BridgeLines.isLocalHost("example.com."));
+        // Out of range: not an address, and a single label stays local
+        assertTrue(BridgeLines.isLocalHost("4294967296"));
+        assertEquals("192.168.1.1", BridgeLines.numericIPv4("3232235777").getHostAddress());
+        assertEquals("1.2.0.3", BridgeLines.numericIPv4("1.2.3").getHostAddress());
+        assertEquals(null, BridgeLines.numericIPv4("1.2.3.256"));
+        assertEquals(null, BridgeLines.numericIPv4("08.0.0.1"));
+        assertEquals(null, BridgeLines.numericIPv4("1..2"));
+    }
+
+    @Test
     public void unknownWordsAreMalformed() {
         assertEquals(BridgeLines.Problem.MALFORMED, BridgeLines.parse("hello 192.0.2.1:443").problem);
         assertEquals(BridgeLines.Problem.MALFORMED, BridgeLines.parse("192.0.2.1:443 url=https://x").problem);
