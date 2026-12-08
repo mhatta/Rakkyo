@@ -255,6 +255,14 @@
     <string name="setting_keep_ports_summary">Отключение ставит прокси на паузу: соединения отклоняются, и никакое другое приложение не может занять порты и получить то, что ваши приложения отправляют в прокси. Уведомление остаётся.</string>
     <string name="update_required_title">Обновите Rakkyo</string>
     <string name="update_required_text">Сеть Tor теперь требует того, что эта версия не поддерживает (%s). Пока вы не установите последнюю версию, приложения не смогут подключаться через прокси.</string>
+    <string name="bridge_trouble_title">Мосты недоступны</string>
+    <string name="bridge_trouble_name_lookup">Не удаётся найти адрес сервера моста: возможно, его блокирует DNS сети. Выберите DNS over HTTPS в Настройках › «Поиск серверов WebTunnel через» или получите другие мосты.</string>
+    <string name="bridge_trouble_name_lookup_doh">Не удаётся найти адрес сервера моста даже через DNS over HTTPS. Попробуйте другой сервис DNS over HTTPS или получите другие мосты.</string>
+    <string name="bridge_trouble_connect">Не удаётся подключиться к мостам: возможно, они заблокированы в этой сети или больше не работают. Получите другие мосты.</string>
+    <string name="bridge_trouble_timeout">Подключение к мостам не успевает установиться: возможно, эта сеть замедляет или блокирует их. Подождите немного или получите другие мосты.</string>
+    <string name="bridge_trouble_transport">Сервер моста отвечает, но соединение WebTunnel не устанавливается. Возможно, строка моста устарела: получите другие мосты.</string>
+    <string name="bridge_trouble_link">Мост доступен, но рукопожатие Tor с ним не удалось, или это не тот мост, на который указывает отпечаток. Получите другие мосты.</string>
+    <string name="action_bridge_settings">Настройки мостов</string>
     <string name="leak_title">Приложение определяет имена хостов в обход Tor</string>
     <string name="leak_no_profile">без пароля</string>
     <string name="leak_app_count">%1$s (%2$d)</string>

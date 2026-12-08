@@ -234,6 +234,14 @@
     <string name="setting_keep_ports_summary">切断すると休止になります。接続は断り、ほかのアプリがポートを取ってプロキシ宛ての通信を受け取ることを防ぎます。通知は残ります。</string>
     <string name="update_required_title">Rakkyo を更新してください</string>
     <string name="update_required_text">Tor ネットワークが、この版の対応していない機能を必須にしました（%s）。最新版を入れるまで、プロキシを通した接続はできません。</string>
+    <string name="bridge_trouble_title">ブリッジにつながりません</string>
+    <string name="bridge_trouble_name_lookup">ブリッジのサーバ名を解決できません。ネットワークの DNS が止めているのかもしれません。設定 › 「WebTunnel のサーバ名の解決」で DNS over HTTPS を選ぶか、別のブリッジを入手してください。</string>
+    <string name="bridge_trouble_name_lookup_doh">DNS over HTTPS でも、ブリッジのサーバ名を解決できません。もう一方の DNS over HTTPS のサービスを試すか、別のブリッジを入手してください。</string>
+    <string name="bridge_trouble_connect">ブリッジに接続できません。このネットワークで遮断されているか、ブリッジが止まっているのかもしれません。別のブリッジを入手してください。</string>
+    <string name="bridge_trouble_timeout">ブリッジへの接続が時間切れになります。このネットワークが遅らせているか、遮断しているのかもしれません。少し待つか、別のブリッジを入手してください。</string>
+    <string name="bridge_trouble_transport">ブリッジのサーバは応答しますが、WebTunnel の接続に失敗します。ブリッジの行が古いのかもしれません。別のブリッジを入手してください。</string>
+    <string name="bridge_trouble_link">ブリッジには届きましたが、Tor のハンドシェイクに失敗したか、指紋が示すブリッジではありませんでした。別のブリッジを入手してください。</string>
+    <string name="action_bridge_settings">ブリッジの設定</string>
     <string name="leak_title">Tor の外で名前を調べているアプリがあります</string>
     <string name="leak_no_profile">パスワードなし</string>
     <string name="leak_app_count">%1$s（%2$d）</string>

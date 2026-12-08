@@ -241,6 +241,14 @@
     <string name="setting_keep_ports_summary">قطع اتصال یعنی مکث: اتصال‌ها رد می‌شوند و هیچ برنامهٔ دیگری نمی‌تواند درگاه‌ها را بگیرد و آنچه برنامه‌های شما به پراکسی می‌فرستند را دریافت کند. اعلان باقی می‌ماند.</string>
     <string name="update_required_title">لطفاً Rakkyo را به‌روز کنید</string>
     <string name="update_required_text">شبکهٔ Tor اکنون چیزی را لازم می‌داند که این نسخه پشتیبانی نمی‌کند (%s). تا آخرین نسخه را نصب نکنید، برنامه‌ها نمی‌توانند از راه پراکسی وصل شوند.</string>
+    <string name="bridge_trouble_title">اتصال به پل‌ها برقرار نمی‌شود</string>
+    <string name="bridge_trouble_name_lookup">نام سرور پل قابل جست‌وجو نیست؛ ممکن است DNS شبکه آن را مسدود کرده باشد. در تنظیمات › «جست‌وجوی سرورهای WebTunnel با»، DNS over HTTPS را انتخاب کنید یا پل‌های دیگری بگیرید.</string>
+    <string name="bridge_trouble_name_lookup_doh">نام سرور پل حتی با DNS over HTTPS هم قابل جست‌وجو نیست. سرویس دیگر DNS over HTTPS را امتحان کنید یا پل‌های دیگری بگیرید.</string>
+    <string name="bridge_trouble_connect">پل‌ها در دسترس نیستند؛ ممکن است در این شبکه مسدود شده باشند یا دیگر کار نکنند. پل‌های دیگری بگیرید.</string>
+    <string name="bridge_trouble_timeout">مهلت اتصال به پل‌ها به پایان می‌رسد؛ ممکن است این شبکه آن‌ها را کند یا مسدود کند. کمی صبر کنید یا پل‌های دیگری بگیرید.</string>
+    <string name="bridge_trouble_transport">سرور پل پاسخ می‌دهد، اما اتصال WebTunnel برقرار نمی‌شود. ممکن است خط پل قدیمی باشد؛ پل‌های دیگری بگیرید.</string>
+    <string name="bridge_trouble_link">به پل رسیدیم، اما دست‌دهی Tor با آن ناموفق بود، یا پلی نیست که اثر انگشتش نشان می‌دهد. پل‌های دیگری بگیرید.</string>
+    <string name="action_bridge_settings">تنظیمات پل</string>
     <string name="leak_title">برنامه‌ای نام میزبان‌ها را بیرون از Tor جست‌وجو می‌کند</string>
     <string name="leak_no_profile">بدون گذرواژه</string>
     <string name="leak_app_count">%1$s (%2$d)</string>

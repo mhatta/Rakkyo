@@ -234,6 +234,14 @@
     <string name="setting_keep_ports_summary">断开即暂停：连接会被拒绝，其他应用无法占用这些端口并接收你的应用发给代理的内容。通知会保留。</string>
     <string name="update_required_title">请更新 Rakkyo</string>
     <string name="update_required_text">Tor 网络现在要求此版本不支持的功能（%s）。在安装最新版本之前，应用无法经由此代理连接。</string>
+    <string name="bridge_trouble_title">无法连接到网桥</string>
+    <string name="bridge_trouble_name_lookup">无法解析网桥服务器的名称：网络的 DNS 可能在阻止它。请在“设置 › WebTunnel 服务器名称的解析方式”中选择 DNS over HTTPS，或获取其他网桥。</string>
+    <string name="bridge_trouble_name_lookup_doh">即使使用 DNS over HTTPS，也无法解析网桥服务器的名称。请尝试另一个 DNS over HTTPS 服务，或获取其他网桥。</string>
+    <string name="bridge_trouble_connect">无法连接到网桥：它们可能在此网络中被封锁，或已停止运行。请获取其他网桥。</string>
+    <string name="bridge_trouble_timeout">连接网桥超时：此网络可能在减慢或封锁它们。请稍等，或获取其他网桥。</string>
+    <string name="bridge_trouble_transport">网桥服务器有响应，但 WebTunnel 连接失败。网桥行可能已过期，请获取其他网桥。</string>
+    <string name="bridge_trouble_link">已连接到网桥，但与其进行的 Tor 握手失败，或者它不是其指纹所对应的网桥。请获取其他网桥。</string>
+    <string name="action_bridge_settings">网桥设置</string>
     <string name="leak_title">有应用在 Tor 之外解析主机名</string>
     <string name="leak_no_profile">无密码</string>
     <string name="leak_app_count">%1$s（%2$d）</string>

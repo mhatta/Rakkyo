@@ -9,12 +9,14 @@ import android.app.AlertDialog;
 
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.subgraph.orchid.BridgeConnectionFailure;
 import com.subgraph.orchid.CircuitInfo;
 import com.subgraph.orchid.TrafficInfo;
 
@@ -60,6 +62,10 @@ final class HomePage extends MainActivity.Page {
     private final TextView leakText;
     private long shownLeaks = -1;
     private final View newIdentityButton;
+    private final View bridgeCard;
+    private final TextView bridgeText;
+    /** When the client began to connect (elapsed realtime), or 0. */
+    private long startingSince;
 
     private final Runnable tick = new Runnable() {
         public void run() {
@@ -109,6 +115,9 @@ final class HomePage extends MainActivity.Page {
         updateText = find(R.id.update_text);
         leakText = find(R.id.leak_text);
         newIdentityButton = find(R.id.new_identity_button);
+        bridgeCard = find(R.id.bridge_card);
+        bridgeText = find(R.id.bridge_text);
+        find(R.id.bridge_settings_button).setOnClickListener(v -> activity.showTab(MainActivity.TAB_SETTINGS));
 
         final int[] stepNames = { R.string.step_directory, R.string.step_consensus, R.string.step_descriptors, R.string.step_circuit };
         for (int i = 0; i < steps.length; i++) {
@@ -169,7 +178,13 @@ final class HomePage extends MainActivity.Page {
     @Override
     void onStatus(TorController.Status s) {
         final boolean wasRunning = status != null && status.state == TorController.State.RUNNING;
+        final boolean wasStarting = status != null && status.state == TorController.State.STARTING;
         status = s;
+        if (s.state != TorController.State.STARTING) {
+            startingSince = 0;
+        } else if (!wasStarting || startingSince == 0) {
+            startingSince = SystemClock.elapsedRealtime();
+        }
         if (s.state != TorController.State.RUNNING) {
             exitCircuits = -1;
         } else if (!wasRunning) {
@@ -190,6 +205,9 @@ final class HomePage extends MainActivity.Page {
         UiUtil.show(stepsCard, starting);
         UiUtil.show(connectingNote, starting);
         UiUtil.show(cancelButton, starting);
+        if (!starting) {
+            UiUtil.show(bridgeCard, false);
+        }
         UiUtil.show(closePortsButton, s.state == TorController.State.PAUSED);
         UiUtil.show(proxyCard, running);
         UiUtil.show(actions, running);
@@ -366,6 +384,10 @@ final class HomePage extends MainActivity.Page {
 
     /** The traffic every second, and the number of exit circuits every few seconds. */
     private void refreshLive() {
+        if (status != null && status.state == TorController.State.STARTING) {
+            renderBridgeTrouble();
+            return;
+        }
         if (status == null || status.state != TorController.State.RUNNING) {
             return;
         }
@@ -382,6 +404,24 @@ final class HomePage extends MainActivity.Page {
         if (shown && now - lastCircuitQuery >= CIRCUITS_INTERVAL) {
             lastCircuitQuery = now;
             controller.circuits(this::countExitCircuits);
+        }
+    }
+
+    /*
+     * Connecting through bridges and getting nowhere: why (Orchid counts the
+     * failures by reason, without the bridges' addresses), and what to try.
+     * Only after a while and more than one failure (BridgeTrouble).
+     */
+    private void renderBridgeTrouble() {
+        final Prefs.Snapshot settings = status.settings;
+        BridgeConnectionFailure reason = null;
+        if (settings != null && settings.useBridges && startingSince != 0) {
+            reason = BridgeTrouble.reason(controller.bridgeFailures(),
+                    SystemClock.elapsedRealtime() - startingSince);
+        }
+        UiUtil.show(bridgeCard, reason != null);
+        if (reason != null) {
+            bridgeText.setText(BridgeTrouble.message(reason, settings.webTunnelDns != null));
         }
     }
 

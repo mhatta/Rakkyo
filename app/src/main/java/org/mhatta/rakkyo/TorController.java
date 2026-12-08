@@ -705,6 +705,16 @@ final class TorController {
         return missing.isEmpty() ? null : missing.toProtocolString();
     }
 
+    /**
+     * Failed connections to bridges by reason, since the last one that
+     * succeeded (Orchid 3.1.1), or null when no client runs.  No bridge or
+     * address in it.  Cheap; any thread.
+     */
+    java.util.Map<com.subgraph.orchid.BridgeConnectionFailure, Integer> bridgeFailures() {
+        final TorClient c = client;
+        return c == null ? null : c.getBridgeConnectionFailures();
+    }
+
     /** Bytes sent and received, or null when no client runs.  Cheap; any thread. */
     TrafficInfo traffic() {
         final TorClient c = client;

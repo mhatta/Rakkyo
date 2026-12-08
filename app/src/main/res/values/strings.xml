@@ -244,6 +244,14 @@
     <string name="setting_keep_ports_summary">Disconnecting pauses: connections are refused, and no other app can take the ports and receive what your apps send to the proxy. The notification stays.</string>
     <string name="update_required_title">Please update Rakkyo</string>
     <string name="update_required_text">The Tor network now requires something this version does not support (%s). Until you install the latest version, apps cannot connect through the proxy.</string>
+    <string name="bridge_trouble_title">Bridges are not getting through</string>
+    <string name="bridge_trouble_name_lookup">The name of the bridge\'s server cannot be looked up: the network\'s DNS may be blocking it. Choose DNS over HTTPS under Settings › Look up WebTunnel servers with, or get other bridges.</string>
+    <string name="bridge_trouble_name_lookup_doh">The name of the bridge\'s server cannot be looked up, even with DNS over HTTPS. Try the other DNS over HTTPS service, or get other bridges.</string>
+    <string name="bridge_trouble_connect">The bridges cannot be reached: they may be blocked on this network, or no longer running. Get other bridges.</string>
+    <string name="bridge_trouble_timeout">Connections to the bridges time out: this network may be slowing them down or blocking them. Wait a little, or get other bridges.</string>
+    <string name="bridge_trouble_transport">The bridge\'s server answers, but the WebTunnel connection fails. The bridge line may be out of date: get other bridges.</string>
+    <string name="bridge_trouble_link">The bridge was reached, but the Tor handshake with it failed, or it is not the bridge its fingerprint names. Get other bridges.</string>
+    <string name="action_bridge_settings">Bridge settings</string>
     <string name="leak_title">An app looks up host names outside Tor</string>
     <string name="leak_no_profile">without a password</string>
     <string name="leak_app_count">%1$s (%2$d)</string>
