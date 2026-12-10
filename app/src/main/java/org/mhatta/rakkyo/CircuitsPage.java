@@ -204,7 +204,8 @@ final class CircuitsPage extends MainActivity.Page {
             final String cc = relay.getCountryCode();
             ((TextView) hop.findViewById(R.id.hop_role)).setText(role);
             ((TextView) hop.findViewById(R.id.hop_cc)).setText(cc == null ? "??" : cc);
-            hop.setOnClickListener(x -> showRelay(role, relay));
+            final boolean first = i == 0;
+            hop.setOnClickListener(x -> showRelay(role, relay, first));
             hops.addView(hop);
             spoken.append(", ").append(role).append(' ').append(countryName(cc));
             if (i < path.size() - 1) {
@@ -270,20 +271,28 @@ final class CircuitsPage extends MainActivity.Page {
     /*
      * What the consensus says of a relay, without what identifies it: no
      * nickname, fingerprint or address (the window cannot be captured, but
-     * the guard in particular identifies this device for months).
+     * the guard in particular identifies this device for months).  For the
+     * first relay, the guard or bridge, not its exact version or its
+     * bandwidth either: with the country and flags they would pick it out
+     * of the public consensus (audit B8).
      */
-    private void showRelay(String role, RelayInfo r) {
+    private void showRelay(String role, RelayInfo r, boolean first) {
         final String unknown = activity.getString(R.string.relay_unknown);
         final StringBuilder sb = new StringBuilder();
         sb.append(activity.getString(R.string.relay_country, r.getCountryCode() == null ? unknown
                 : countryName(r.getCountryCode()) + " (" + r.getCountryCode().toUpperCase(Locale.ROOT) + ")"));
-        sb.append('\n').append(activity.getString(R.string.relay_version,
-                r.getVersion() == null ? unknown : r.getVersion()));
-        sb.append('\n').append(activity.getString(R.string.relay_bandwidth, r.getBandwidth() < 0 ? unknown
-                : Formats.bytes(r.getBandwidth() * 1024L, Locale.getDefault())));
+        final String version = first ? Formats.versionSeries(r.getVersion()) : r.getVersion();
+        sb.append('\n').append(activity.getString(R.string.relay_version, version == null ? unknown : version));
+        if (!first) {
+            sb.append('\n').append(activity.getString(R.string.relay_bandwidth, r.getBandwidth() < 0 ? unknown
+                    : Formats.bytes(r.getBandwidth() * 1024L, Locale.getDefault())));
+        }
         sb.append('\n').append(activity.getString(R.string.relay_flags,
                 r.getFlags().isEmpty() ? unknown : android.text.TextUtils.join(", ", r.getFlags())));
         sb.append("\n\n").append(activity.getString(R.string.relay_details_note));
+        if (first) {
+            sb.append(' ').append(activity.getString(R.string.relay_first_hop_note));
+        }
         final AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setTitle(role)
                 .setMessage(sb)

@@ -1,6 +1,7 @@
 package org.mhatta.rakkyo;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 
 import java.util.Locale;
 
@@ -31,5 +32,17 @@ public class FormatsTest {
         assertEquals(0, Formats.minutes(59));
         assertEquals(4, Formats.minutes(240));
         assertEquals(0, Formats.minutes(-1));
+    }
+
+    @Test
+    public void versionSeries() {
+        assertEquals("Tor 0.4.8.x", Formats.versionSeries("Tor 0.4.8.13"));
+        assertEquals("Tor 0.4.9.x", Formats.versionSeries("Tor 0.4.9.1-alpha"));
+        assertEquals("Tor 0.4.9.x", Formats.versionSeries("  Tor 0.4.9.11 "));
+        assertEquals("0.4.8.x", Formats.versionSeries("0.4.8.13"));
+        // Not of that form: as it is.
+        assertEquals("arti 1.4", Formats.versionSeries("arti 1.4"));
+        assertEquals("Tor 0.4.8", Formats.versionSeries("Tor 0.4.8"));
+        assertNull(Formats.versionSeries(null));
     }
 }

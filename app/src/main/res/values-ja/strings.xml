@@ -111,6 +111,7 @@
     <string name="relay_flags">フラグ：%1$s</string>
     <string name="relay_unknown">不明</string>
     <string name="relay_details_note">中継の名前、指紋、アドレスはここには出しません。</string>
+    <string name="relay_first_hop_note">最初の中継（ガードかブリッジ）は、Tor の版の系列だけを出し、帯域は出しません。これらがあると、公開の中継の一覧から絞り込めてしまい、しかも何か月も変わらないためです。</string>
     <string name="cd_relay_details">この中継の詳細</string>
     <string name="cd_path">経路</string>
     <string name="guards_heading">エントリーガード</string>

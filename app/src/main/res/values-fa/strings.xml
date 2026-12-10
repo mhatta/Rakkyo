@@ -111,6 +111,7 @@
     <string name="relay_flags">پرچم‌ها: %1$s</string>
     <string name="relay_unknown">نامعلوم</string>
     <string name="relay_details_note">نام، اثر انگشت و نشانی رله اینجا نشان داده نمی‌شود.</string>
+    <string name="relay_first_hop_note">برای نخستین رله (نگهبان یا پل شما) فقط سری نسخهٔ Tor نشان داده می‌شود و پهنای باند نه: با این‌ها می‌شد آن را در فهرست عمومی رله‌ها پیدا کرد، و ماه‌ها ثابت می‌ماند.</string>
     <string name="cd_relay_details">جزئیات این رله</string>
     <string name="cd_path">مسیر</string>
     <string name="guards_heading">نگهبان‌های ورودی</string>

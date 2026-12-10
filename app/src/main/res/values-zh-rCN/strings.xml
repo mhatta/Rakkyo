@@ -111,6 +111,7 @@
     <string name="relay_flags">标志：%1$s</string>
     <string name="relay_unknown">未知</string>
     <string name="relay_details_note">此处不显示中继的名称、指纹或地址。</string>
+    <string name="relay_first_hop_note">对于第一个中继（您的入口守卫或网桥），只显示 Tor 版本的系列，不显示带宽：凭这些可以在公开的中继列表中找出它，而它几个月都不会变。</string>
     <string name="cd_relay_details">此中继的详情</string>
     <string name="cd_path">路径</string>
     <string name="guards_heading">入口守卫</string>

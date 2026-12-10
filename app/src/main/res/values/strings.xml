@@ -114,6 +114,7 @@
     <string name="relay_flags">Flags: %1$s</string>
     <string name="relay_unknown">unknown</string>
     <string name="relay_details_note">The relay\'s name, fingerprint and address are not shown here.</string>
+    <string name="relay_first_hop_note">For the first relay (your guard or bridge), only the series of its Tor version is shown, and not its bandwidth: with these, it could be picked out of the public list of relays, and it stays the same for months.</string>
     <string name="cd_relay_details">Details of this relay</string>
     <string name="cd_path">Path</string>
     <string name="guards_heading">Entry guards</string>

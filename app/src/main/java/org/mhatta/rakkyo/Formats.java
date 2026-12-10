@@ -37,6 +37,21 @@ final class Formats {
     }
 
     /**
+     * A Tor version cut to its series: "Tor 0.4.8.13" is "Tor 0.4.8.x", and
+     * an "-alpha" or other suffix goes too.  For the first relay of a
+     * circuit, whose exact version helps pick it out of the consensus
+     * (audit B8).  A version not of that form is returned as it is.
+     */
+    static String versionSeries(String version) {
+        if (version == null) {
+            return null;
+        }
+        final java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("^(.*?\\b)(\\d+\\.\\d+\\.\\d+)\\.\\d+\\S*$").matcher(version.trim());
+        return m.matches() ? m.group(1) + m.group(2) + ".x" : version;
+    }
+
+    /**
      * A fingerprint as four groups of four hex digits at each end
      * ("ABCD EF01 … 89AB CDEF"), short enough for a list but enough to compare
      * with a relay search site.

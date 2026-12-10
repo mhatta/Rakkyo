@@ -111,6 +111,7 @@
     <string name="relay_flags">Флаги: %1$s</string>
     <string name="relay_unknown">неизвестно</string>
     <string name="relay_details_note">Имя, отпечаток и адрес узла здесь не показываются.</string>
+    <string name="relay_first_hop_note">Для первого узла (вашего сторожевого узла или моста) показывается только серия версии Tor, а пропускная способность — нет: по ним его можно было бы найти в открытом списке узлов, а он не меняется месяцами.</string>
     <string name="cd_relay_details">Сведения об этом узле</string>
     <string name="cd_path">Путь</string>
     <string name="guards_heading">Входные сторожевые узлы</string>
