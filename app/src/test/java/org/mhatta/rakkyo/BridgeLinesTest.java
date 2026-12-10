@@ -30,14 +30,59 @@ public class BridgeLinesTest {
 
     @Test
     public void transportsAreNamed() {
-        final BridgeLines.Result r = BridgeLines.parse("192.0.2.1:443\nobfs4 192.0.2.2:80 ABCD cert=x iat-mode=0");
+        final BridgeLines.Result r = BridgeLines.parse("192.0.2.1:443\nsnowflake 192.0.2.2:80 ABCD url=https://x");
         assertEquals(2, r.badLine);
         assertEquals(BridgeLines.Problem.TRANSPORT, r.problem);
-        assertEquals(BridgeLines.Problem.TRANSPORT, BridgeLines.parse("Bridge snowflake 192.0.2.3:80").problem);
+        assertEquals(BridgeLines.Problem.TRANSPORT, BridgeLines.parse("Bridge obfs3 192.0.2.3:80").problem);
         assertEquals(BridgeLines.Problem.TRANSPORT, BridgeLines.parse("meek_lite 192.0.2.3:80 url=https://x").problem);
     }
 
     private static final String FP = "0123456789ABCDEF0123456789ABCDEF01234567";
+    /* 52 bytes (node ID and public key) in base64 without "==", as BridgeDB gives them */
+    private static final String CERT = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMw";
+
+    @Test
+    public void obfs4() {
+        final BridgeLines.Result r = BridgeLines.parse(
+                "obfs4 192.0.2.5:443 " + FP + " cert=" + CERT + " iat-mode=0\n"
+                + "Bridge obfs4 198.51.100.8:9001 cert=" + CERT + " iat-mode=2\n"
+                + "obfs4 [2001:db8::5]:443 " + FP + " cert=" + CERT + " iat-mode=1");
+        assertTrue(r.isValid());
+        assertEquals(3, r.bridges.size());
+        final BridgeLines.Bridge b = r.bridges.get(0);
+        assertTrue(b.isObfs4());
+        assertFalse(b.isWebTunnel());
+        assertEquals("obfs4 192.0.2.5:443 " + FP + " cert=" + CERT + " iat-mode=0", b.line);
+        assertEquals("192.0.2.5", b.host);
+        assertEquals(FP, b.fingerprint);
+        assertFalse(b.local);
+        assertNull(r.bridges.get(1).fingerprint);
+        assertEquals(1, r.withoutFingerprint());
+        assertTrue(r.bridges.get(2).isObfs4());
+        // obfs4 bridges are not WebTunnel servers: no name is looked up for them.
+        assertTrue(r.webTunnelServers().isEmpty());
+    }
+
+    @Test
+    public void obfs4LinesOrchidWouldLeaveOut() {
+        final String start = "obfs4 192.0.2.5:443 " + FP;
+        assertEquals(BridgeLines.Problem.OBFS4, BridgeLines.parse(start + " iat-mode=0").problem);
+        assertEquals(BridgeLines.Problem.OBFS4, BridgeLines.parse(start + " cert=" + CERT).problem);
+        // Cut short when copied.
+        assertEquals(BridgeLines.Problem.OBFS4,
+                BridgeLines.parse(start + " cert=" + CERT.substring(0, 40) + " iat-mode=0").problem);
+        assertEquals(BridgeLines.Problem.OBFS4, BridgeLines.parse(start + " cert=" + CERT + " iat-mode=3").problem);
+        final BridgeLines.Result second = BridgeLines.parse("192.0.2.1:443\n" + start + " cert=x iat-mode=0");
+        assertEquals(2, second.badLine);
+        assertEquals(1, second.bridges.size());
+    }
+
+    @Test
+    public void obfs4OnTheLocalNetwork() {
+        final BridgeLines.Result r = BridgeLines.parse("obfs4 192.168.1.10:443 cert=" + CERT + " iat-mode=0");
+        assertTrue(r.isValid());
+        assertTrue(r.bridges.get(0).local);
+    }
 
     @Test
     public void webTunnel() {

@@ -32,10 +32,11 @@ and there is another underneath, like onion routing.
   screen that cannot be captured in screenshots
 - Country codes from a GeoIP database bundled with the app (see below)
 - Dormant mode after an hour without use; wakes at the next connection
-- Bridges: WebTunnel and plain bridges, as bridges.torproject.org gives
-  them.  Before new lines are saved, Rakkyo shows the servers WebTunnel will
+- Bridges: obfs4, WebTunnel and plain bridges, as bridges.torproject.org
+  gives them (obfs4 in pure Java, from Orchid 3.3.0: no external binary).
+  Before new lines are saved, Rakkyo shows the servers WebTunnel will
   connect to, flags any on the device or the local network, and warns of
-  bridges without a fingerprint.  obfs4 and Snowflake are not supported
+  bridges without a fingerprint.  Snowflake and meek are not supported
   yet; where only those get through, use Tor Browser or Orbot.
 - Start at boot; a foreground service keeps the proxy running
 - A quick settings tile to connect and disconnect
@@ -52,7 +53,7 @@ Requirements: JDK 17 or later, and the Android SDK (Android Studio, or
 ./gradlew lintDebug                # also fails on a missing translation
 ```
 
-Rakkyo depends on `org.mhatta:orchid:3.2.0` from Maven Central.  To build
+Rakkyo depends on `org.mhatta:orchid:3.3.0` from Maven Central.  To build
 against a local checkout of Orchid instead (to change both at once):
 
 ```sh

@@ -155,9 +155,9 @@
     <string name="setting_bridge_lines">خط‌های پل</string>
     <string name="bridge_lines_none">تعیین نشده</string>
     <string name="bridge_dialog_title">پل‌ها</string>
-    <string name="bridge_dialog_message">در هر خط یکی، همان‌طور که bridges.torproject.org می‌دهد. پل‌های WebTunnel و پل‌های معمولی (نشانی:درگاه اثرانگشت) کار می‌کنند؛ obfs4 و Snowflake هنوز پشتیبانی نمی‌شوند.</string>
-    <string name="bridge_error_malformed">خط %d خط پل نیست: نشانی:درگاه اثرانگشت، یا یک خط WebTunnel.</string>
-    <string name="bridge_error_transport">خط %d از یک ترابری اتصال‌پذیر استفاده می‌کند که Rakkyo هنوز نمی‌تواند به کار ببرد (obfs4، Snowflake، meek…). پل WebTunnel بخواهید، یا جایی که فقط آن‌ها کار می‌کنند از Tor Browser یا Orbot استفاده کنید.</string>
+    <string name="bridge_dialog_message">در هر خط یکی، همان‌طور که bridges.torproject.org می‌دهد. پل‌های obfs4، پل‌های WebTunnel و پل‌های معمولی (نشانی:درگاه اثرانگشت) کار می‌کنند؛ Snowflake و meek هنوز پشتیبانی نمی‌شوند.</string>
+    <string name="bridge_error_malformed">خط %d خط پل نیست: نشانی:درگاه اثرانگشت، یا یک خط obfs4 یا WebTunnel.</string>
+    <string name="bridge_error_transport">خط %d از یک ترابری اتصال‌پذیر استفاده می‌کند که Rakkyo هنوز نمی‌تواند به کار ببرد (Snowflake، meek…). پل obfs4 یا WebTunnel بخواهید، یا جایی که فقط آن‌ها کار می‌کنند از Tor Browser یا Orbot استفاده کنید.</string>
     <string name="bridge_error_ipv6">خط %d یک نشانی IPv6 است؛ پل‌های معمولی فعلاً فقط با IPv4 کار می‌کنند.</string>
     <string name="bridges_needed">نخست دست‌کم یک پل وارد کنید.</string>
     <string name="setting_boot">شروع هنگام روشن شدن دستگاه</string>
@@ -262,7 +262,7 @@
     <string name="bridge_trouble_name_lookup_doh">نام سرور پل حتی با DNS over HTTPS هم قابل جست‌وجو نیست. سرویس دیگر DNS over HTTPS را امتحان کنید یا پل‌های دیگری بگیرید.</string>
     <string name="bridge_trouble_connect">پل‌ها در دسترس نیستند؛ ممکن است در این شبکه مسدود شده باشند یا دیگر کار نکنند. پل‌های دیگری بگیرید.</string>
     <string name="bridge_trouble_timeout">مهلت اتصال به پل‌ها به پایان می‌رسد؛ ممکن است این شبکه آن‌ها را کند یا مسدود کند. کمی صبر کنید یا پل‌های دیگری بگیرید.</string>
-    <string name="bridge_trouble_transport">سرور پل پاسخ می‌دهد، اما اتصال WebTunnel برقرار نمی‌شود. ممکن است خط پل قدیمی باشد؛ پل‌های دیگری بگیرید.</string>
+    <string name="bridge_trouble_transport">پل پاسخ می‌دهد، اما اتصال obfs4 یا WebTunnel برقرار نمی‌شود. ممکن است خط پل قدیمی یا ناقص باشد؛ پل‌های دیگری بگیرید.</string>
     <string name="bridge_trouble_link">به پل رسیدیم، اما دست‌دهی Tor با آن ناموفق بود، یا پلی نیست که اثر انگشتش نشان می‌دهد. پل‌های دیگری بگیرید.</string>
     <string name="action_bridge_settings">تنظیمات پل</string>
     <string name="leak_title">برنامه‌ای نام میزبان‌ها را بیرون از Tor جست‌وجو می‌کند</string>
@@ -285,6 +285,7 @@
         <item quantity="other">%d اتصال از زمان وصل شدن</item>
     </plurals>
     <string name="bridge_error_webtunnel">خط %d یک پل WebTunnel بدون نشانی https:// قابل استفاده (url=) است. bridges.torproject.org گاهی چنین خط‌هایی می‌دهد: پل‌های دیگری بخواهید.</string>
+    <string name="bridge_error_obfs4">خط %d یک پل obfs4 است که cert= یا iat-mode= آن وجود ندارد یا ناقص است. کل خط را دوباره کپی کنید، یا پل‌های دیگری بخواهید.</string>
     <string name="bridge_check_title">پل‌ها را بررسی کنید</string>
     <string name="bridge_check_servers">WebTunnel به این سرورها وصل می‌شود. شبکه‌ای که در آن هستید نام آن‌ها را می‌بیند:</string>
     <string name="bridge_check_local">موردی که با ⚠ نشانه‌گذاری شده روی همین دستگاه یا شبکهٔ محلی است، نه در اینترنت. خط پلی که از کس دیگری گرفته‌اید نباید به آنجا اشاره کند.</string>
@@ -311,5 +312,5 @@
     <string name="dns_cloudflare">Cloudflare، از راه HTTPS</string>
     <string name="dns_quad9">Quad9، از راه HTTPS</string>
     <string name="guide_bridges_title">جایی که شبکهٔ Tor مسدود است</string>
-    <string name="guide_bridges_body">پل‌های WebTunnel را از bridges.torproject.org، با ایمیل از bridges@torproject.org، یا از @GetBridgesBot در Telegram بگیرید. در تنظیمات «استفاده از پل‌ها» را روشن کنید و خط‌ها را جای‌گذاری کنید، یا کد QR نمایش‌داده‌شده در سایت را بخوانید. WebTunnel مانند یک اتصال HTTPS معمولی به یک وب‌سایت به نظر می‌رسد.\n\nنام آن وب‌سایت پیش از اجرای Tor جست‌وجو می‌شود. «DNS خصوصی» اندروید را روشن کنید (تنظیمات › شبکه)، یا در تنظیمات Rakkyo گزینهٔ DNS over HTTPS را برگزینید تا DNS شبکه آن را نبیند.</string>
+    <string name="guide_bridges_body">پل‌ها را از bridges.torproject.org، با ایمیل از bridges@torproject.org، یا از @GetBridgesBot در Telegram بگیرید. در تنظیمات «استفاده از پل‌ها» را روشن کنید و خط‌ها را جای‌گذاری کنید، یا کد QR نمایش‌داده‌شده در سایت را بخوانید. obfs4 اتصال را شبیه بایت‌های تصادفی نشان می‌دهد؛ WebTunnel مانند یک اتصال HTTPS معمولی به یک وب‌سایت به نظر می‌رسد. اگر یکی مسدود است، دیگری را امتحان کنید.\n\nدر WebTunnel، نام آن وب‌سایت پیش از اجرای Tor جست‌وجو می‌شود. «DNS خصوصی» اندروید را روشن کنید (تنظیمات › شبکه)، یا در تنظیمات Rakkyo گزینهٔ DNS over HTTPS را برگزینید تا DNS شبکه آن را نبیند.</string>
 </resources>

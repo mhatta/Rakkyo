@@ -308,7 +308,8 @@ final class TorController {
                 // The platform's certificate authorities, and DNS over HTTPS for the server's name.
                 config.registerTransport(new WebTunnelTransport(null, new DnsOverHttps(settings.webTunnelDns)));
             }
-            // Plain and WebTunnel lines, as BridgeLines checked them.
+            // Plain, WebTunnel and obfs4 lines, as BridgeLines checked them
+            // (Orchid 3.3.0 has obfs4 built in).
             for (BridgeLines.Bridge b : bridges.bridges) {
                 config.addBridge(b.line);
             }

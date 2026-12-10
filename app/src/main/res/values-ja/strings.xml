@@ -155,9 +155,9 @@
     <string name="setting_bridge_lines">ブリッジの指定</string>
     <string name="bridge_lines_none">未設定</string>
     <string name="bridge_dialog_title">ブリッジ</string>
-    <string name="bridge_dialog_message">bridges.torproject.org で入手した行を、1行に1つ書きます。WebTunnel のブリッジと通常のブリッジ（アドレス:ポート 指紋）が使えます。obfs4・Snowflake にはまだ対応していません。</string>
-    <string name="bridge_error_malformed">%d 行目はブリッジの行になっていません。「アドレス:ポート 指紋」か、WebTunnel の行を書いてください。</string>
-    <string name="bridge_error_transport">%d 行目は Rakkyo がまだ使えない Pluggable Transport（obfs4・Snowflake・meek など）です。WebTunnel のブリッジを入手するか、それしか通らない環境では Tor Browser や Orbot を使ってください。</string>
+    <string name="bridge_dialog_message">bridges.torproject.org で入手した行を、1行に1つ書きます。obfs4 と WebTunnel のブリッジ、通常のブリッジ（アドレス:ポート 指紋）が使えます。Snowflake・meek にはまだ対応していません。</string>
+    <string name="bridge_error_malformed">%d 行目はブリッジの行になっていません。「アドレス:ポート 指紋」か、obfs4 か WebTunnel の行を書いてください。</string>
+    <string name="bridge_error_transport">%d 行目は Rakkyo がまだ使えない Pluggable Transport（Snowflake・meek など）です。obfs4 か WebTunnel のブリッジを入手するか、それしか通らない環境では Tor Browser や Orbot を使ってください。</string>
     <string name="bridge_error_ipv6">%d 行目は IPv6 のアドレスです。通常のブリッジは、いまは IPv4 しか使えません。</string>
     <string name="bridges_needed">先にブリッジを1つ以上指定してください。</string>
     <string name="setting_boot">端末の起動時に開始する</string>
@@ -255,7 +255,7 @@
     <string name="bridge_trouble_name_lookup_doh">DNS over HTTPS でも、ブリッジのサーバ名を解決できません。もう一方の DNS over HTTPS のサービスを試すか、別のブリッジを入手してください。</string>
     <string name="bridge_trouble_connect">ブリッジに接続できません。このネットワークで遮断されているか、ブリッジが止まっているのかもしれません。別のブリッジを入手してください。</string>
     <string name="bridge_trouble_timeout">ブリッジへの接続が時間切れになります。このネットワークが遅らせているか、遮断しているのかもしれません。少し待つか、別のブリッジを入手してください。</string>
-    <string name="bridge_trouble_transport">ブリッジのサーバは応答しますが、WebTunnel の接続に失敗します。ブリッジの行が古いのかもしれません。別のブリッジを入手してください。</string>
+    <string name="bridge_trouble_transport">ブリッジは応答しますが、obfs4 か WebTunnel の接続に失敗します。ブリッジの行が古いか、途中で切れているのかもしれません。別のブリッジを入手してください。</string>
     <string name="bridge_trouble_link">ブリッジには届きましたが、Tor のハンドシェイクに失敗したか、指紋が示すブリッジではありませんでした。別のブリッジを入手してください。</string>
     <string name="action_bridge_settings">ブリッジの設定</string>
     <string name="leak_title">Tor の外で名前を調べているアプリがあります</string>
@@ -276,6 +276,7 @@
         <item quantity="other">接続してから %d 件</item>
     </plurals>
     <string name="bridge_error_webtunnel">%d 行目は WebTunnel のブリッジですが、使える https:// のアドレス（url=）がありません。bridges.torproject.org はこうした行を出すことがあるので、別のブリッジを入手してください。</string>
+    <string name="bridge_error_obfs4">%d 行目は obfs4 のブリッジですが、cert= か iat-mode= がないか、途中で切れています。行全体をもう一度コピーするか、別のブリッジを入手してください。</string>
     <string name="bridge_check_title">ブリッジの確認</string>
     <string name="bridge_check_servers">WebTunnel は次のサーバに接続します。その名前は、いま使っているネットワークから見えます。</string>
     <string name="bridge_check_local">⚠ の付いたものは、この端末か手元のネットワークにあり、インターネット上にはありません。他人から受け取ったブリッジの行が、そこを指しているはずはありません。</string>
@@ -300,5 +301,5 @@
     <string name="dns_cloudflare">Cloudflare（HTTPS 経由）</string>
     <string name="dns_quad9">Quad9（HTTPS 経由）</string>
     <string name="guide_bridges_title">Tor ネットワークが妨げられているとき</string>
-    <string name="guide_bridges_body">WebTunnel のブリッジを、bridges.torproject.org か、bridges@torproject.org へのメール、Telegram の @GetBridgesBot で入手します。設定で「ブリッジを使う」をオンにし、行を貼り付けるか、サイトに表示される QR コードを読み取ります。WebTunnel は、普通の Web サイトへの HTTPS 接続のように見えます。\n\nその Web サイトの名前は Tor が動く前に引きます。Android の「プライベート DNS」（設定 › ネットワーク）をオンにするか、Rakkyo の設定で DNS over HTTPS を選ぶと、ネットワークの DNS には見えなくなります。</string>
+    <string name="guide_bridges_body">ブリッジを、bridges.torproject.org か、bridges@torproject.org へのメール、Telegram の @GetBridgesBot で入手します。設定で「ブリッジを使う」をオンにし、行を貼り付けるか、サイトに表示される QR コードを読み取ります。obfs4 は通信をでたらめなバイト列のように見せ、WebTunnel は普通の Web サイトへの HTTPS 接続のように見せます。片方が止められていたら、もう片方を試してください。\n\nWebTunnel では、その Web サイトの名前を Tor が動く前に引きます。Android の「プライベート DNS」（設定 › ネットワーク）をオンにするか、Rakkyo の設定で DNS over HTTPS を選ぶと、ネットワークの DNS には見えなくなります。</string>
 </resources>

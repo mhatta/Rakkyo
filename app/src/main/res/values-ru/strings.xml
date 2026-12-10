@@ -155,9 +155,9 @@
     <string name="setting_bridge_lines">Строки мостов</string>
     <string name="bridge_lines_none">Не заданы</string>
     <string name="bridge_dialog_title">Мосты</string>
-    <string name="bridge_dialog_message">По одной в строке, как их выдаёт bridges.torproject.org. Работают мосты WebTunnel и обычные мосты (АДРЕС:ПОРТ ОТПЕЧАТОК); obfs4 и Snowflake пока не поддерживаются.</string>
-    <string name="bridge_error_malformed">Строка %d — не строка моста: АДРЕС:ПОРТ ОТПЕЧАТОК или строка WebTunnel.</string>
-    <string name="bridge_error_transport">В строке %d подключаемый транспорт, который Rakkyo пока не умеет использовать (obfs4, Snowflake, meek…). Запросите мосты WebTunnel или используйте Tor Browser или Orbot там, где проходят только такие.</string>
+    <string name="bridge_dialog_message">По одной в строке, как их выдаёт bridges.torproject.org. Работают мосты obfs4, WebTunnel и обычные мосты (АДРЕС:ПОРТ ОТПЕЧАТОК); Snowflake и meek пока не поддерживаются.</string>
+    <string name="bridge_error_malformed">Строка %d — не строка моста: АДРЕС:ПОРТ ОТПЕЧАТОК или строка obfs4 либо WebTunnel.</string>
+    <string name="bridge_error_transport">В строке %d подключаемый транспорт, который Rakkyo пока не умеет использовать (Snowflake, meek…). Запросите мосты obfs4 или WebTunnel или используйте Tor Browser или Orbot там, где проходят только такие.</string>
     <string name="bridge_error_ipv6">В строке %d адрес IPv6; обычные мосты пока работают только по IPv4.</string>
     <string name="bridges_needed">Сначала введите хотя бы один мост.</string>
     <string name="setting_boot">Запускать при включении устройства</string>
@@ -276,7 +276,7 @@
     <string name="bridge_trouble_name_lookup_doh">Не удаётся найти адрес сервера моста даже через DNS over HTTPS. Попробуйте другой сервис DNS over HTTPS или получите другие мосты.</string>
     <string name="bridge_trouble_connect">Не удаётся подключиться к мостам: возможно, они заблокированы в этой сети или больше не работают. Получите другие мосты.</string>
     <string name="bridge_trouble_timeout">Подключение к мостам не успевает установиться: возможно, эта сеть замедляет или блокирует их. Подождите немного или получите другие мосты.</string>
-    <string name="bridge_trouble_transport">Сервер моста отвечает, но соединение WebTunnel не устанавливается. Возможно, строка моста устарела: получите другие мосты.</string>
+    <string name="bridge_trouble_transport">Мост отвечает, но соединение obfs4 или WebTunnel не устанавливается. Возможно, строка моста устарела или обрезана: получите другие мосты.</string>
     <string name="bridge_trouble_link">Мост доступен, но рукопожатие Tor с ним не удалось, или это не тот мост, на который указывает отпечаток. Получите другие мосты.</string>
     <string name="action_bridge_settings">Настройки мостов</string>
     <string name="leak_title">Приложение определяет имена хостов в обход Tor</string>
@@ -303,6 +303,7 @@
         <item quantity="other">%d соединения после подключения</item>
     </plurals>
     <string name="bridge_error_webtunnel">Строка %d — мост WebTunnel без пригодного адреса https:// (url=). bridges.torproject.org иногда выдаёт такие строки: запросите другие мосты.</string>
+    <string name="bridge_error_obfs4">Строка %d — мост obfs4, у которого нет cert= или iat-mode= либо они обрезаны. Скопируйте строку целиком ещё раз или запросите другие мосты.</string>
     <string name="bridge_check_title">Проверьте мосты</string>
     <string name="bridge_check_servers">WebTunnel подключается к этим серверам. Сеть, в которой вы находитесь, видит их имена:</string>
     <string name="bridge_check_local">Отмеченный ⚠ находится на этом устройстве или в локальной сети, а не в интернете. Строка моста, полученная от кого-то другого, не должна туда указывать.</string>
@@ -333,5 +334,5 @@
     <string name="dns_cloudflare">Cloudflare, через HTTPS</string>
     <string name="dns_quad9">Quad9, через HTTPS</string>
     <string name="guide_bridges_title">Если сеть Tor заблокирована</string>
-    <string name="guide_bridges_body">Получите мосты WebTunnel на bridges.torproject.org, по почте с bridges@torproject.org или у @GetBridgesBot в Telegram. В настройках включите «Использовать мосты» и вставьте строки или отсканируйте QR-код с сайта. WebTunnel выглядит как обычное HTTPS-соединение с сайтом.\n\nИмя этого сайта определяется до запуска Tor. Включите «Частный DNS-сервер» Android (Настройки › Сеть) или выберите DNS over HTTPS в настройках Rakkyo, чтобы DNS сети его не видел.</string>
+    <string name="guide_bridges_body">Получите мосты на bridges.torproject.org, по почте с bridges@torproject.org или у @GetBridgesBot в Telegram. В настройках включите «Использовать мосты» и вставьте строки или отсканируйте QR-код с сайта. obfs4 делает соединение похожим на случайные байты; WebTunnel выглядит как обычное HTTPS-соединение с сайтом. Если один вид заблокирован, попробуйте другой.\n\nДля WebTunnel имя сайта определяется до запуска Tor. Включите «Частный DNS-сервер» Android (Настройки › Сеть) или выберите DNS over HTTPS в настройках Rakkyo, чтобы DNS сети его не видел.</string>
 </resources>

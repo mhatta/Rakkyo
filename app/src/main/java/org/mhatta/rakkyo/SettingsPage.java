@@ -437,7 +437,7 @@ final class SettingsPage extends MainActivity.Page {
         edit.setTypeface(Typeface.MONOSPACE);
         edit.setTextSize(13);
         edit.setMinLines(3);
-        edit.setHint("webtunnel [2001:db8::1]:443 FINGERPRINT url=https://…");
+        edit.setHint("obfs4 ADDRESS:PORT FINGERPRINT cert=… iat-mode=0");
         edit.setText(initial);
         final AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setTitle(R.string.bridge_dialog_title)
@@ -471,6 +471,7 @@ final class SettingsPage extends MainActivity.Page {
             case TRANSPORT: message = R.string.bridge_error_transport; break;
             case IPV6: message = R.string.bridge_error_ipv6; break;
             case WEBTUNNEL: message = R.string.bridge_error_webtunnel; break;
+            case OBFS4: message = R.string.bridge_error_obfs4; break;
             default: message = R.string.bridge_error_malformed; break;
             }
             edit.setError(activity.getString(message, result.badLine));

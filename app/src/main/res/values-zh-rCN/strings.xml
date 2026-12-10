@@ -155,9 +155,9 @@
     <string name="setting_bridge_lines">网桥行</string>
     <string name="bridge_lines_none">未设置</string>
     <string name="bridge_dialog_title">网桥</string>
-    <string name="bridge_dialog_message">每行一个，按 bridges.torproject.org 给出的格式。可以使用 WebTunnel 网桥和普通网桥（地址:端口 指纹）；暂不支持 obfs4 和 Snowflake。</string>
-    <string name="bridge_error_malformed">第 %d 行不是网桥行：应为“地址:端口 指纹”或 WebTunnel 行。</string>
-    <string name="bridge_error_transport">第 %d 行使用的可插拔传输 Rakkyo 暂时无法使用（obfs4、Snowflake、meek…）。请获取 WebTunnel 网桥，或在只有这些能通过的地方使用 Tor Browser 或 Orbot。</string>
+    <string name="bridge_dialog_message">每行一个，按 bridges.torproject.org 给出的格式。可以使用 obfs4 网桥、WebTunnel 网桥和普通网桥（地址:端口 指纹）；暂不支持 Snowflake 和 meek。</string>
+    <string name="bridge_error_malformed">第 %d 行不是网桥行：应为“地址:端口 指纹”，或 obfs4、WebTunnel 行。</string>
+    <string name="bridge_error_transport">第 %d 行使用的可插拔传输 Rakkyo 暂时无法使用（Snowflake、meek…）。请获取 obfs4 或 WebTunnel 网桥，或在只有这些能通过的地方使用 Tor Browser 或 Orbot。</string>
     <string name="bridge_error_ipv6">第 %d 行是 IPv6 地址；普通网桥目前只能使用 IPv4。</string>
     <string name="bridges_needed">请先输入至少一个网桥。</string>
     <string name="setting_boot">设备启动时启动</string>
@@ -255,7 +255,7 @@
     <string name="bridge_trouble_name_lookup_doh">即使使用 DNS over HTTPS，也无法解析网桥服务器的名称。请尝试另一个 DNS over HTTPS 服务，或获取其他网桥。</string>
     <string name="bridge_trouble_connect">无法连接到网桥：它们可能在此网络中被封锁，或已停止运行。请获取其他网桥。</string>
     <string name="bridge_trouble_timeout">连接网桥超时：此网络可能在减慢或封锁它们。请稍等，或获取其他网桥。</string>
-    <string name="bridge_trouble_transport">网桥服务器有响应，但 WebTunnel 连接失败。网桥行可能已过期，请获取其他网桥。</string>
+    <string name="bridge_trouble_transport">网桥有响应，但 obfs4 或 WebTunnel 连接失败。网桥行可能已过期或不完整，请获取其他网桥。</string>
     <string name="bridge_trouble_link">已连接到网桥，但与其进行的 Tor 握手失败，或者它不是其指纹所对应的网桥。请获取其他网桥。</string>
     <string name="action_bridge_settings">网桥设置</string>
     <string name="leak_title">有应用在 Tor 之外解析主机名</string>
@@ -276,6 +276,7 @@
         <item quantity="other">连接以来 %d 次连接</item>
     </plurals>
     <string name="bridge_error_webtunnel">第 %d 行是 WebTunnel 网桥，但没有可用的 https:// 地址（url=）。bridges.torproject.org 有时会给出这样的行：请获取其他网桥。</string>
+    <string name="bridge_error_obfs4">第 %d 行是 obfs4 网桥，但缺少 cert= 或 iat-mode=，或者不完整。请重新复制整行，或获取其他网桥。</string>
     <string name="bridge_check_title">检查网桥</string>
     <string name="bridge_check_servers">WebTunnel 会连接以下服务器。你所在的网络可以看到它们的名称：</string>
     <string name="bridge_check_local">标有 ⚠ 的位于本设备或本地网络，而不在互联网上。别人给你的网桥行不应指向那里。</string>
@@ -300,5 +301,5 @@
     <string name="dns_cloudflare">Cloudflare（经 HTTPS）</string>
     <string name="dns_quad9">Quad9（经 HTTPS）</string>
     <string name="guide_bridges_title">当 Tor 网络被阻断时</string>
-    <string name="guide_bridges_body">从 bridges.torproject.org、发邮件到 bridges@torproject.org，或通过 Telegram 的 @GetBridgesBot 获取 WebTunnel 网桥。在设置中打开“使用网桥”，然后粘贴网桥行，或扫描网站上显示的二维码。WebTunnel 看起来就像访问普通网站的 HTTPS 连接。\n\n该网站的名称在 Tor 运行之前解析。打开 Android 的“私人 DNS”（设置 › 网络），或在 Rakkyo 的设置中选择 DNS over HTTPS，网络的 DNS 就看不到它。</string>
+    <string name="guide_bridges_body">从 bridges.torproject.org、发邮件到 bridges@torproject.org，或通过 Telegram 的 @GetBridgesBot 获取网桥。在设置中打开“使用网桥”，然后粘贴网桥行，或扫描网站上显示的二维码。obfs4 让连接看起来像随机字节；WebTunnel 看起来就像访问普通网站的 HTTPS 连接。一种被封锁时，请试试另一种。\n\n使用 WebTunnel 时，该网站的名称在 Tor 运行之前解析。打开 Android 的“私人 DNS”（设置 › 网络），或在 Rakkyo 的设置中选择 DNS over HTTPS，网络的 DNS 就看不到它。</string>
 </resources>

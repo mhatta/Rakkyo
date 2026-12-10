@@ -15,6 +15,7 @@ import java.util.regex.Pattern;
 
 import com.subgraph.orchid.config.TorConfigBridgeLine;
 import com.subgraph.orchid.transport.WebTunnelTransport;
+import com.subgraph.orchid.transport.obfs4.Obfs4Transport;
 
 /**
  * Parses the bridge lines the user enters in the settings, as Orchid will
@@ -24,14 +25,16 @@ import com.subgraph.orchid.transport.WebTunnelTransport;
  * <pre>
  * 192.0.2.1:443 0123456789ABCDEF0123456789ABCDEF01234567
  * webtunnel [2001:db8::1]:443 0123456789ABCDEF0123456789ABCDEF01234567 url=https://example.com/path ver=0.0.1
+ * obfs4 192.0.2.2:443 0123456789ABCDEF0123456789ABCDEF01234567 cert=... iat-mode=0
  * </pre>
  *
- * Plain bridges (IPv4 only) and WebTunnel bridges can be used.  Lines of
- * other pluggable transports (obfs4, snowflake, meek) are recognized, so
- * that the user is told why they cannot be used rather than that the line
- * is malformed; so are WebTunnel lines that Orchid would leave out (an
- * empty url=, as bridges.torproject.org sometimes hands out).  Blank lines
- * and lines starting with '#' are ignored.
+ * Plain bridges (IPv4 only), WebTunnel bridges and, since Orchid 3.3.0,
+ * obfs4 bridges can be used.  Lines of other pluggable transports
+ * (snowflake, meek) are recognized, so that the user is told why they
+ * cannot be used rather than that the line is malformed; so are WebTunnel
+ * and obfs4 lines that Orchid would leave out (an empty url=, as
+ * bridges.torproject.org sometimes hands out; a cut-off cert=).  Blank
+ * lines and lines starting with '#' are ignored.
  *
  * <p>Pure Java so that it can be tested on the JVM.
  */
@@ -40,24 +43,27 @@ final class BridgeLines {
     enum Problem {
         /** Not a bridge line. */
         MALFORMED,
-        /** A pluggable transport other than WebTunnel. */
+        /** A pluggable transport other than WebTunnel and obfs4. */
         TRANSPORT,
         /** A plain bridge with an IPv6 address; Orchid connects to relays over IPv4 only. */
         IPV6,
         /** A WebTunnel line without a usable https url= (or with a malformed addr=, cert= ...). */
-        WEBTUNNEL
+        WEBTUNNEL,
+        /** An obfs4 line whose cert= or iat-mode= is missing or cannot be read. */
+        OBFS4
     }
 
     static final class Bridge {
         /** The line as Orchid is given it, without "Bridge". */
         final String line;
-        /** "webtunnel", or null for a plain bridge. */
+        /** "webtunnel", "obfs4", or null for a plain bridge. */
         final String transport;
         /** 40 upper-case hex digits, or null. */
         final String fingerprint;
         /**
-         * Where the app connects: the bridge's address for a plain bridge,
-         * the server's name or address for WebTunnel (from addr=, else url=).
+         * Where the app connects: the bridge's address for a plain or obfs4
+         * bridge, the server's name or address for WebTunnel (from addr=,
+         * else url=).
          */
         final String host;
         /** The host is on this device or a local network, not on the internet. */
@@ -73,6 +79,10 @@ final class BridgeLines {
 
         boolean isWebTunnel() {
             return WebTunnelTransport.NAME.equals(transport);
+        }
+
+        boolean isObfs4() {
+            return Obfs4Transport.NAME.equals(transport);
         }
 
         @Override
@@ -124,10 +134,12 @@ final class BridgeLines {
 
     private static final Pattern IPV6 = Pattern.compile("\\[[0-9A-Fa-f:.]+\\](:\\d{1,5})?(\\s.*)?");
     private static final String[] OTHER_TRANSPORTS = {
-        "obfs2", "obfs3", "obfs4", "scramblesuit", "fte", "meek", "meek_lite", "snowflake", "conjure", "dnstt",
+        "obfs2", "obfs3", "scramblesuit", "fte", "meek", "meek_lite", "snowflake", "conjure", "dnstt",
     };
     /* Checks a WebTunnel line's arguments as Orchid will; it keeps no state. */
     private static final WebTunnelTransport WEBTUNNEL = new WebTunnelTransport();
+    /* Checks an obfs4 line's cert= and iat-mode= as Orchid will; it keeps no state. */
+    private static final Obfs4Transport OBFS4 = new Obfs4Transport();
 
     private BridgeLines() {
     }
@@ -156,7 +168,8 @@ final class BridgeLines {
                 return new Result(bridges, i + 1, Problem.IPV6);
             }
             final boolean webTunnel = first.equals(WebTunnelTransport.NAME);
-            if (first.indexOf(':') < 0 && !webTunnel) {
+            final boolean obfs4 = first.equals(Obfs4Transport.NAME);
+            if (first.indexOf(':') < 0 && !webTunnel && !obfs4) {
                 return new Result(bridges, i + 1, Problem.MALFORMED);
             }
             final TorConfigBridgeLine parsed;
@@ -167,6 +180,17 @@ final class BridgeLines {
             }
             final String fingerprint = parsed.getFingerprint() == null ? null
                     : parsed.getFingerprint().toString().toUpperCase(Locale.ROOT);
+            if (obfs4) {
+                try {
+                    OBFS4.checkArguments(parsed.getArguments());
+                } catch (IllegalArgumentException e) {
+                    return new Result(bridges, i + 1, Problem.OBFS4);
+                }
+                final InetAddress address = parsed.getTransportAddress();
+                bridges.add(new Bridge(line, Obfs4Transport.NAME, fingerprint, address.getHostAddress(),
+                        isLocalAddress(address)));
+                continue;
+            }
             if (!webTunnel) {
                 final String address = parsed.getAddress().toString();
                 bridges.add(new Bridge(line, null, fingerprint, address, isLocalAddress(parsed.getTransportAddress())));

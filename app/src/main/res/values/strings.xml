@@ -158,9 +158,9 @@
     <string name="setting_bridge_lines">Bridge lines</string>
     <string name="bridge_lines_none">Not set</string>
     <string name="bridge_dialog_title">Bridges</string>
-    <string name="bridge_dialog_message">One per line, as bridges.torproject.org gives them. WebTunnel bridges and plain bridges (ADDRESS:PORT FINGERPRINT) work; obfs4 and Snowflake are not supported yet.</string>
-    <string name="bridge_error_malformed">Line %d is not a bridge line: ADDRESS:PORT FINGERPRINT, or a WebTunnel line.</string>
-    <string name="bridge_error_transport">Line %d uses a pluggable transport that Rakkyo cannot use yet (obfs4, Snowflake, meek…). Ask for WebTunnel bridges, or use Tor Browser or Orbot where only those get through.</string>
+    <string name="bridge_dialog_message">One per line, as bridges.torproject.org gives them. obfs4 bridges, WebTunnel bridges and plain bridges (ADDRESS:PORT FINGERPRINT) work; Snowflake and meek are not supported yet.</string>
+    <string name="bridge_error_malformed">Line %d is not a bridge line: ADDRESS:PORT FINGERPRINT, or an obfs4 or WebTunnel line.</string>
+    <string name="bridge_error_transport">Line %d uses a pluggable transport that Rakkyo cannot use yet (Snowflake, meek…). Ask for obfs4 or WebTunnel bridges, or use Tor Browser or Orbot where only those get through.</string>
     <string name="bridge_error_ipv6">Line %d is an IPv6 address; plain bridges work over IPv4 only for now.</string>
     <string name="bridges_needed">Enter at least one bridge first.</string>
     <string name="setting_boot">Start when the device starts</string>
@@ -265,7 +265,7 @@
     <string name="bridge_trouble_name_lookup_doh">The name of the bridge\'s server cannot be looked up, even with DNS over HTTPS. Try the other DNS over HTTPS service, or get other bridges.</string>
     <string name="bridge_trouble_connect">The bridges cannot be reached: they may be blocked on this network, or no longer running. Get other bridges.</string>
     <string name="bridge_trouble_timeout">Connections to the bridges time out: this network may be slowing them down or blocking them. Wait a little, or get other bridges.</string>
-    <string name="bridge_trouble_transport">The bridge\'s server answers, but the WebTunnel connection fails. The bridge line may be out of date: get other bridges.</string>
+    <string name="bridge_trouble_transport">The bridge answers, but the obfs4 or WebTunnel connection fails. The bridge line may be out of date or cut short: get other bridges.</string>
     <string name="bridge_trouble_link">The bridge was reached, but the Tor handshake with it failed, or it is not the bridge its fingerprint names. Get other bridges.</string>
     <string name="action_bridge_settings">Bridge settings</string>
     <string name="leak_title">An app looks up host names outside Tor</string>
@@ -288,6 +288,7 @@
         <item quantity="other">%d connections since connecting</item>
     </plurals>
     <string name="bridge_error_webtunnel">Line %d is a WebTunnel bridge without a usable https:// address (url=). bridges.torproject.org sometimes gives such lines: ask for other bridges.</string>
+    <string name="bridge_error_obfs4">Line %d is an obfs4 bridge whose cert= or iat-mode= is missing or cut short. Copy the whole line again, or ask for other bridges.</string>
     <string name="bridge_check_title">Check the bridges</string>
     <string name="bridge_check_servers">WebTunnel connects to these servers. The network you are on can see their names:</string>
     <string name="bridge_check_local">⚠ is on this device or the local network, not on the internet. A bridge line from someone else should not point there.</string>
@@ -314,5 +315,5 @@
     <string name="dns_cloudflare">Cloudflare, over HTTPS</string>
     <string name="dns_quad9">Quad9, over HTTPS</string>
     <string name="guide_bridges_title">Where the Tor network is blocked</string>
-    <string name="guide_bridges_body">Get WebTunnel bridges from bridges.torproject.org, by email from bridges@torproject.org, or from @GetBridgesBot on Telegram. In Settings, turn on Use bridges and paste the lines, or scan the QR code shown on the site. WebTunnel looks like an ordinary HTTPS connection to a website.\n\nThe website\'s name is looked up before Tor runs. Turn on Android\'s Private DNS (Settings › Network), or choose DNS over HTTPS in Rakkyo\'s settings, so that the network\'s DNS does not see it.</string>
+    <string name="guide_bridges_body">Get bridges from bridges.torproject.org, by email from bridges@torproject.org, or from @GetBridgesBot on Telegram. In Settings, turn on Use bridges and paste the lines, or scan the QR code shown on the site. obfs4 makes the connection look like random bytes; WebTunnel looks like an ordinary HTTPS connection to a website. Where one kind is blocked, try the other.\n\nFor WebTunnel, the website\'s name is looked up before Tor runs. Turn on Android\'s Private DNS (Settings › Network), or choose DNS over HTTPS in Rakkyo\'s settings, so that the network\'s DNS does not see it.</string>
 </resources>
