@@ -1,10 +1,20 @@
 # Changelog
 
-## 1.5.0 (2026-12-08)
+## 1.5.0 (unreleased)
 
-With Orchid 3.2.0.  Orchid 3.1.1 and 3.2.0 come in together.
+With Orchid 3.3.0.  Orchid 3.1.1, 3.2.0 and 3.3.0 come in together.
 
-### Orchid 3.1.1 and 3.2.0
+### obfs4 bridges
+
+- obfs4 bridges work, as bridges.torproject.org, @GetBridgesBot and Tor
+  Browser hand them out: Orchid 3.3.0 has obfs4 built in, in pure Java,
+  so no other program is needed.  A connection to an obfs4 bridge looks
+  like random bytes; where obfs4 is blocked, WebTunnel may still get
+  through, and the other way round.
+- A line whose cert= or iat-mode= is missing or cut short is refused when
+  it is entered, with the line's number, instead of failing to connect.
+
+### Orchid 3.1.1, 3.2.0 and 3.3.0
 
 - Every stream keeps to a deadline (2 minutes, as Tor), to onion services
   too, and a name that three exits cannot resolve fails at once: an app
@@ -13,6 +23,11 @@ With Orchid 3.2.0.  Orchid 3.1.1 and 3.2.0 come in together.
   takes about a quarter of the CPU time it did.
 - SOCKS RESOLVE, and IPv6 destinations through exits that allow them.
 - The family certificates of relays are checked.
+- A SOCKS RESOLVE that an exit answers with internal addresses (127.0.0.1,
+  192.168.x.x…) fails, as in Tor.
+- With no bridge or directory reachable, Rakkyo waits longer and longer
+  between tries instead of trying again at once: less battery and data
+  used where Tor is blocked.
 
 ### Connecting
 
@@ -33,6 +48,9 @@ With Orchid 3.2.0.  Orchid 3.1.1 and 3.2.0 come in together.
 
 - Tap a relay to see its Tor version, bandwidth and flags (not its name,
   fingerprint or address).
+- For the first relay of a circuit (the guard or bridge), the series of
+  its Tor version ("0.4.9.x") is shown, and not its bandwidth: with these,
+  it could be found in the public list of relays.
 - Each circuit lists the apps' streams on it: the kind, the port and the
   age.  Where they go, only while "Show where streams go" is on; it is
   off again when you leave the tab, and the screen cannot be captured.
@@ -43,11 +61,6 @@ With Orchid 3.2.0.  Orchid 3.1.1 and 3.2.0 come in together.
 
 ### Known limitations
 
-- Orchid 3.2.0 passes on whatever an exit answers to a SOCKS RESOLVE,
-  internal addresses included.  An app that resolves names through the
-  proxy and then connects outside it could be sent to its own network;
-  connections through the proxy to internal addresses are still refused.
-  Orchid will drop such answers, as Tor does.
 - The Persian, Russian and Chinese translations are not yet checked by
   native speakers.
 
