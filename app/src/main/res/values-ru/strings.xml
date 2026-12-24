@@ -158,7 +158,6 @@
     <string name="bridge_dialog_message">По одной в строке, как их выдаёт bridges.torproject.org. Работают мосты obfs4, WebTunnel и обычные мосты (АДРЕС:ПОРТ ОТПЕЧАТОК); Snowflake и meek пока не поддерживаются.</string>
     <string name="bridge_error_malformed">Строка %d — не строка моста: АДРЕС:ПОРТ ОТПЕЧАТОК или строка obfs4 либо WebTunnel.</string>
     <string name="bridge_error_transport">В строке %d подключаемый транспорт, который Rakkyo пока не умеет использовать (Snowflake, meek…). Запросите мосты obfs4 или WebTunnel или используйте Tor Browser или Orbot там, где проходят только такие.</string>
-    <string name="bridge_error_ipv6">В строке %d адрес IPv6; обычные мосты пока работают только по IPv4.</string>
     <string name="bridges_needed">Сначала введите хотя бы один мост.</string>
     <string name="setting_boot">Запускать при включении устройства</string>
     <string name="setting_boot_summary">Чтобы пользоваться сетью Tor постоянно</string>

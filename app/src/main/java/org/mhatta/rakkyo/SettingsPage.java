@@ -469,7 +469,6 @@ final class SettingsPage extends MainActivity.Page {
             final int message;
             switch (result.problem) {
             case TRANSPORT: message = R.string.bridge_error_transport; break;
-            case IPV6: message = R.string.bridge_error_ipv6; break;
             case WEBTUNNEL: message = R.string.bridge_error_webtunnel; break;
             case OBFS4: message = R.string.bridge_error_obfs4; break;
             default: message = R.string.bridge_error_malformed; break;

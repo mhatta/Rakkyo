@@ -158,7 +158,6 @@
     <string name="bridge_dialog_message">bridges.torproject.org で入手した行を、1行に1つ書きます。obfs4 と WebTunnel のブリッジ、通常のブリッジ（アドレス:ポート 指紋）が使えます。Snowflake・meek にはまだ対応していません。</string>
     <string name="bridge_error_malformed">%d 行目はブリッジの行になっていません。「アドレス:ポート 指紋」か、obfs4 か WebTunnel の行を書いてください。</string>
     <string name="bridge_error_transport">%d 行目は Rakkyo がまだ使えない Pluggable Transport（Snowflake・meek など）です。obfs4 か WebTunnel のブリッジを入手するか、それしか通らない環境では Tor Browser や Orbot を使ってください。</string>
-    <string name="bridge_error_ipv6">%d 行目は IPv6 のアドレスです。通常のブリッジは、いまは IPv4 しか使えません。</string>
     <string name="bridges_needed">先にブリッジを1つ以上指定してください。</string>
     <string name="setting_boot">端末の起動時に開始する</string>
     <string name="setting_boot_summary">常に Tor ネットワーク経由にしたいとき</string>

@@ -158,7 +158,6 @@
     <string name="bridge_dialog_message">每行一个，按 bridges.torproject.org 给出的格式。可以使用 obfs4 网桥、WebTunnel 网桥和普通网桥（地址:端口 指纹）；暂不支持 Snowflake 和 meek。</string>
     <string name="bridge_error_malformed">第 %d 行不是网桥行：应为“地址:端口 指纹”，或 obfs4、WebTunnel 行。</string>
     <string name="bridge_error_transport">第 %d 行使用的可插拔传输 Rakkyo 暂时无法使用（Snowflake、meek…）。请获取 obfs4 或 WebTunnel 网桥，或在只有这些能通过的地方使用 Tor Browser 或 Orbot。</string>
-    <string name="bridge_error_ipv6">第 %d 行是 IPv6 地址；普通网桥目前只能使用 IPv4。</string>
     <string name="bridges_needed">请先输入至少一个网桥。</string>
     <string name="setting_boot">设备启动时启动</string>
     <string name="setting_boot_summary">以便一直使用 Tor 网络</string>

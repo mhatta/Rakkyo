@@ -11,7 +11,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.regex.Pattern;
 
 import com.subgraph.orchid.config.TorConfigBridgeLine;
 import com.subgraph.orchid.transport.WebTunnelTransport;
@@ -24,12 +23,13 @@ import com.subgraph.orchid.transport.obfs4.Obfs4Transport;
  *
  * <pre>
  * 192.0.2.1:443 0123456789ABCDEF0123456789ABCDEF01234567
+ * [2001:db8::2]:443 0123456789ABCDEF0123456789ABCDEF01234567
  * webtunnel [2001:db8::1]:443 0123456789ABCDEF0123456789ABCDEF01234567 url=https://example.com/path ver=0.0.1
  * obfs4 192.0.2.2:443 0123456789ABCDEF0123456789ABCDEF01234567 cert=... iat-mode=0
  * </pre>
  *
- * Plain bridges (IPv4 only), WebTunnel bridges and, since Orchid 3.3.0,
- * obfs4 bridges can be used.  Lines of other pluggable transports
+ * Plain bridges (over IPv6 too, since Orchid 3.4.0), WebTunnel bridges
+ * and, since Orchid 3.3.0, obfs4 bridges can be used.  Lines of other pluggable transports
  * (snowflake, meek) are recognized, so that the user is told why they
  * cannot be used rather than that the line is malformed; so are WebTunnel
  * and obfs4 lines that Orchid would leave out (an empty url=, as
@@ -45,8 +45,6 @@ final class BridgeLines {
         MALFORMED,
         /** A pluggable transport other than WebTunnel and obfs4. */
         TRANSPORT,
-        /** A plain bridge with an IPv6 address; Orchid connects to relays over IPv4 only. */
-        IPV6,
         /** A WebTunnel line without a usable https url= (or with a malformed addr=, cert= ...). */
         WEBTUNNEL,
         /** An obfs4 line whose cert= or iat-mode= is missing or cannot be read. */
@@ -132,7 +130,6 @@ final class BridgeLines {
         }
     }
 
-    private static final Pattern IPV6 = Pattern.compile("\\[[0-9A-Fa-f:.]+\\](:\\d{1,5})?(\\s.*)?");
     private static final String[] OTHER_TRANSPORTS = {
         "obfs2", "obfs3", "scramblesuit", "fte", "meek", "meek_lite", "snowflake", "conjure", "dnstt",
     };
@@ -164,9 +161,6 @@ final class BridgeLines {
                     return new Result(bridges, i + 1, Problem.TRANSPORT);
                 }
             }
-            if (IPV6.matcher(line).matches()) {
-                return new Result(bridges, i + 1, Problem.IPV6);
-            }
             final boolean webTunnel = first.equals(WebTunnelTransport.NAME);
             final boolean obfs4 = first.equals(Obfs4Transport.NAME);
             if (first.indexOf(':') < 0 && !webTunnel && !obfs4) {
@@ -192,8 +186,10 @@ final class BridgeLines {
                 continue;
             }
             if (!webTunnel) {
-                final String address = parsed.getAddress().toString();
-                bridges.add(new Bridge(line, null, fingerprint, address, isLocalAddress(parsed.getTransportAddress())));
+                // The line's own address: for an IPv6 bridge (Orchid 3.4.0),
+                // getAddress() is a made-up IPv4 key.
+                final InetAddress address = parsed.getTransportAddress();
+                bridges.add(new Bridge(line, null, fingerprint, address.getHostAddress(), isLocalAddress(address)));
                 continue;
             }
             final String host;

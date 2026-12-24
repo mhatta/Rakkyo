@@ -158,7 +158,6 @@
     <string name="bridge_dialog_message">در هر خط یکی، همان‌طور که bridges.torproject.org می‌دهد. پل‌های obfs4، پل‌های WebTunnel و پل‌های معمولی (نشانی:درگاه اثرانگشت) کار می‌کنند؛ Snowflake و meek هنوز پشتیبانی نمی‌شوند.</string>
     <string name="bridge_error_malformed">خط %d خط پل نیست: نشانی:درگاه اثرانگشت، یا یک خط obfs4 یا WebTunnel.</string>
     <string name="bridge_error_transport">خط %d از یک ترابری اتصال‌پذیر استفاده می‌کند که Rakkyo هنوز نمی‌تواند به کار ببرد (Snowflake، meek…). پل obfs4 یا WebTunnel بخواهید، یا جایی که فقط آن‌ها کار می‌کنند از Tor Browser یا Orbot استفاده کنید.</string>
-    <string name="bridge_error_ipv6">خط %d یک نشانی IPv6 است؛ پل‌های معمولی فعلاً فقط با IPv4 کار می‌کنند.</string>
     <string name="bridges_needed">نخست دست‌کم یک پل وارد کنید.</string>
     <string name="setting_boot">شروع هنگام روشن شدن دستگاه</string>
     <string name="setting_boot_summary">برای استفادهٔ همیشگی از شبکهٔ Tor</string>

@@ -177,8 +177,22 @@ public class BridgeLinesTest {
     }
 
     @Test
-    public void ipv6() {
-        assertEquals(BridgeLines.Problem.IPV6, BridgeLines.parse("[2001:db8::1]:443").problem);
+    public void plainIPv6() {
+        // Orchid 3.4.0 reaches a plain bridge over IPv6: the line's own address is shown, not Orchid's IPv4 key.
+        final BridgeLines.Result r = BridgeLines.parse("[2001:db8::1]:443 " + FP);
+        assertTrue(r.isValid());
+        assertEquals(1, r.bridges.size());
+        assertNull(r.bridges.get(0).transport);
+        assertEquals("2001:db8:0:0:0:0:0:1", r.bridges.get(0).host);
+        assertFalse(r.bridges.get(0).local);
+        assertTrue(BridgeLines.parse("[::1]:443 " + FP).bridges.get(0).local);
+        assertTrue(BridgeLines.parse("[fd00::1]:443 " + FP).bridges.get(0).local);
+        assertEquals(BridgeLines.Problem.MALFORMED, BridgeLines.parse("[2001:db8::1]").problem);
+    }
+
+    @Test
+    public void plainIPv4HostIsTheAddress() {
+        assertEquals("192.0.2.1", BridgeLines.parse("192.0.2.1:443 " + FP).bridges.get(0).host);
     }
 
     @Test
