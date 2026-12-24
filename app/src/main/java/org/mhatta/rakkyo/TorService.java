@@ -159,12 +159,16 @@ public final class TorService extends Service implements TorController.Listener 
         case STARTING:
         case RUNNING:
             goForeground(status);
+            // The service may have stayed in the foreground since a failed
+            // start (PAUSED with a failure): its alert no longer holds.
+            ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(Notifications.ID_FAILED);
             break;
         case PAUSED:
             goForeground(status);
-            if (status.failure != null) {
+            if (status.failure != null && status.seq > startedAt) {
                 // A failed start that holds the ports (TorController#failOnControlThread):
                 // tell the user, as for FAILED, and stay in the foreground.
+                // Not again for the failure before the start just asked for.
                 final NotificationManager alerts = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
                 alerts.notify(Notifications.ID_FAILED, Notifications.failed(this, status));
             }
