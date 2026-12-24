@@ -21,8 +21,8 @@ and there is another underneath, like onion routing.
   `Proxy-Authorization`), required by default; each app has circuits of
   its own
 - Circuits separated by destination host (Tor's IsolateDestAddr), on by default
-- While disconnected, the ports are kept and refuse connections, so that
-  no other app can take them
+- While disconnected, and when the proxy cannot start, the ports are kept
+  and refuse connections, so that no other app can take them
 - Warns when an app looks host names up outside Tor (gives only an IP
   address); can refuse such connections (SafeSocks)
 - IPv6 destinations through exits that allow them (Tor's IPv6Traffic), on
@@ -37,8 +37,9 @@ and there is another underneath, like onion routing.
   bridges.torproject.org gives them (obfs4 in pure Java, from Orchid
   3.3.0: no external binary).  Before new lines are saved, Rakkyo shows
   the servers WebTunnel will connect to, flags any bridge or server on the
-  device or the local network, and warns of bridges without a fingerprint.  Snowflake and meek are not supported
-  yet; where only those get through, use Tor Browser or Orbot.
+  device or the local network, and warns of plain and WebTunnel bridges
+  without a fingerprint.  Snowflake and meek are not supported yet; where
+  only those get through, use Tor Browser or Orbot.
 - Start at boot; a foreground service keeps the proxy running
 - A quick settings tile to connect and disconnect
 - English, Japanese, Persian, Russian and Chinese (Simplified)
@@ -162,9 +163,10 @@ when a string is not translated.
   so that other apps can neither use it nor share an app's circuits; with
   the password turned off (for the Wi-Fi proxy setting), any app can use
   it and tell that Tor is in use.  The ports stay open while the proxy
-  restarts, and while it is disconnected (paused) unless that is turned
-  off, so that no other app can take them; they are closed when the proxy
-  fails to start or the user closes them.
+  restarts, and, unless that is turned off, while it is disconnected
+  (paused) and when it cannot start, refusing connections, so that no
+  other app can take them.  They are closed when the user closes them,
+  and when another app already has one of them.
 - The app's data, entry guards included, is excluded from backups and
   device transfers.
 - Rakkyo makes no network connections of its own besides Tor's, and,
