@@ -27,16 +27,19 @@ and there is another underneath, like onion routing.
   address); can refuse such connections (SafeSocks)
 - IPv6 destinations through exits that allow them (Tor's IPv6Traffic), on
   by default
+- Optionally, the countries exits must be in (ExitNodes) and countries
+  whose relays are not used (ExcludeNodes)
+- Onion services that ask for proof of work while under attack (orchid-pow)
 - New identity (at most once every 10 seconds, as in Tor)
 - The circuits in use, with the country of each relay; entry guards on a
   screen that cannot be captured in screenshots
 - Country codes from a GeoIP database bundled with the app (see below)
 - Dormant mode after an hour without use; wakes at the next connection
-- Bridges: obfs4, WebTunnel and plain bridges, as bridges.torproject.org
-  gives them (obfs4 in pure Java, from Orchid 3.3.0: no external binary).
-  Before new lines are saved, Rakkyo shows the servers WebTunnel will
-  connect to, flags any on the device or the local network, and warns of
-  bridges without a fingerprint.  Snowflake and meek are not supported
+- Bridges: obfs4, WebTunnel and plain bridges (IPv4 or IPv6), as
+  bridges.torproject.org gives them (obfs4 in pure Java, from Orchid
+  3.3.0: no external binary).  Before new lines are saved, Rakkyo shows
+  the servers WebTunnel will connect to, flags any bridge or server on the
+  device or the local network, and warns of bridges without a fingerprint.  Snowflake and meek are not supported
   yet; where only those get through, use Tor Browser or Orbot.
 - Start at boot; a foreground service keeps the proxy running
 - A quick settings tile to connect and disconnect
@@ -44,7 +47,7 @@ and there is another underneath, like onion routing.
 
 ## Building
 
-Requirements: JDK 17 or later, and the Android SDK (Android Studio, or
+Requirements: JDK 17 or later (releases are built with JDK 21), and the Android SDK (Android Studio, or
 `ANDROID_HOME` pointing at the command line tools).
 
 ```sh
@@ -107,7 +110,7 @@ dce02131fc9e7ba250380fbd477211d169fe756f22740aa6e8f43a2ee7dbd2db
 ```
 
 ```sh
-apksigner verify --print-certs Rakkyo-1.5.0.apk   # "certificate SHA-256 digest"
+apksigner verify --print-certs Rakkyo-1.6.0.apk   # "certificate SHA-256 digest"
 sha256sum -c SHA256SUMS && gpg --verify SHA256SUMS.asc SHA256SUMS
 ```
 

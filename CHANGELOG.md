@@ -1,5 +1,64 @@
 # Changelog
 
+## 1.6.0 (unreleased)
+
+With Orchid 3.5.0.  Orchid 3.4.0 and 3.5.0 come in together.
+
+### Orchid 3.4.0 and 3.5.0
+
+- Onion services that ask for proof of work while under attack can be
+  reached: Rakkyo solves their puzzle with orchid-pow, Equi-X in pure
+  Java.  At the highest effort that can take some minutes of one core on
+  a phone.
+- The first relay can be reached over IPv6, as in Tor, and plain bridges
+  with an IPv6 address work ("[2001:db8::1]:443 FINGERPRINT").  A relay's
+  other address is tried when the first cannot be reached.
+- Conflux: when the network asks for it, the streams of an exit circuit
+  go over a linked pair of circuits.
+- A connection whose relay stops answering is no longer used, and a
+  circuit that closes while apps use it no longer holds them up.
+
+### Settings
+
+- Privacy › Exit countries: leave the Tor network only from relays in the
+  countries you choose.  Privacy › Countries to avoid: use no relay in
+  them, at any hop.  Neither is set by default; both leave fewer relays
+  to blend in with, and a destination that no exit in the chosen
+  countries allows cannot be reached.  Onion services are not affected,
+  and bridges are used wherever they are.
+
+### Connecting
+
+- Home says when the device's clock is an hour or more from the relays',
+  with a button to the date and time settings: Tor and obfs4 bridges do
+  not work with a wrong clock.  When every obfs4 bridge fails, the advice
+  now includes checking the clock.
+- When Rakkyo cannot start (unusable bridge lines, or Orchid refuses to
+  start) and "Keep the ports" is on, it keeps holding the ports, refusing
+  connections, instead of letting them go.
+- The name of a WebTunnel server that resolves only to addresses on this
+  device or the local network is not used.
+
+### Bridges
+
+- Before new lines are saved, obfs4 and plain bridges on this device or
+  the local network are listed and marked ⚠, as WebTunnel servers were.
+- An obfs4 bridge without a fingerprint is no longer reported as one that
+  anyone on the way could pretend to be: its cert= prevents that.
+- On Circuits, a bridge's Tor version reads "unknown" instead of nothing.
+
+### Other
+
+- The licences under Settings now include orchid-pow (LGPL-3.0) and the
+  texts of the LGPL-3.0 and the GPL-3.0.
+- CI builds with JDK 21, as the release, and checks that the release APK
+  is reproducible.
+
+### Known limitations
+
+- The Persian, Russian and Chinese translations, including the new texts,
+  are not yet checked by native speakers.
+
 ## 1.5.0 (2026-12-10)
 
 With Orchid 3.3.0.  Orchid 3.1.1, 3.2.0 and 3.3.0 come in together.

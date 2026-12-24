@@ -14,6 +14,7 @@
 <li>Rests when unused (dormant mode) to save battery</li>
 <li>obfs4 bridges, which make the connection look like random bytes, WebTunnel bridges, which look like an ordinary HTTPS connection to a website, and plain bridges; enter them, or scan their QR code with a scanner app. Snowflake and meek are not supported yet: where only those get through, use Tor Browser or Orbot. When bridges do not get through, Rakkyo says why and what to try</li>
 <li>Optionally, DNS over HTTPS for the names of WebTunnel servers</li>
+<li>Optionally, the countries exits must be in, and countries whose relays are not used</li>
 <li>A quick settings tile</li>
 <li>English, Japanese, Persian, Russian and Chinese (Simplified)</li>
 </ul>

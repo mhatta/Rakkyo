@@ -1,9 +1,9 @@
-# Draft of metadata/org.mhatta.rakkyo.yml for a merge request to
-# https://gitlab.com/fdroid/fdroiddata (check it with `fdroid lint` and
-# `fdroid build -v -l org.mhatta.rakkyo` before sending; remove these
-# comments there, `fdroid rewritemeta` does).  The first submission has
-# only the latest version.  In fdroiddata, `commit:` is the full hash of
-# the commit the tag points to (git rev-parse v1.5.0^{commit}).
+# A copy of metadata/org.mhatta.rakkyo.yml in
+# https://gitlab.com/fdroid/fdroiddata, where Rakkyo is listed.  fdroiddata
+# is the authority: F-Droid adds a build for each new tag by itself
+# (AutoUpdateMode, UpdateCheckMode), and a change to anything else goes
+# there as a merge request.  Kept here for reference; in fdroiddata,
+# `commit:` is the full hash of the commit the tag points to.
 Categories:
   - VPN & Proxy
   - Security
@@ -20,9 +20,9 @@ RepoType: git
 Repo: https://github.com/mhatta/Rakkyo.git
 
 Builds:
-  - versionName: 1.5.0
-    versionCode: 6
-    commit: v1.5.0
+  - versionName: 1.6.0
+    versionCode: 7
+    commit: v1.6.0
     subdir: app
     gradle:
       - yes
@@ -34,5 +34,5 @@ AllowedAPKSigningKeys: dce02131fc9e7ba250380fbd477211d169fe756f22740aa6e8f43a2ee
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 1.5.0
-CurrentVersionCode: 6
+CurrentVersion: 1.6.0
+CurrentVersionCode: 7

@@ -1,0 +1,1 @@
+With Orchid 3.5.0: onion services that ask for proof of work, plain bridges over IPv6, IPv6 to the first relay, conflux. Settings: exit countries and countries to avoid. Home warns when the device's clock is wrong. A failed start keeps the ports held. Local obfs4 and plain bridges are flagged before saving, and WebTunnel names that resolve to local addresses are not used.
