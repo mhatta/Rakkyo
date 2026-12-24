@@ -69,8 +69,14 @@ final class Notifications {
             b.addAction(new Notification.Action.Builder(null, context.getString(R.string.new_identity),
                     service(context, TorService.ACTION_NEW_IDENTITY, 1)).build());
         } else if (status.state == TorController.State.PAUSED) {
-            b.setContentTitle(context.getString(R.string.notification_paused));
-            b.setContentText(context.getString(R.string.notification_paused_text));
+            if (status.failure != null) {
+                // A failed start that holds the ports.
+                b.setContentTitle(context.getString(R.string.notification_failed));
+                b.setContentText(Failures.message(context, status));
+            } else {
+                b.setContentTitle(context.getString(R.string.notification_paused));
+                b.setContentText(context.getString(R.string.notification_paused_text));
+            }
             b.addAction(new Notification.Action.Builder(null, context.getString(R.string.action_connect),
                     service(context, TorService.ACTION_START, 3)).build());
             b.addAction(new Notification.Action.Builder(null, context.getString(R.string.action_close_ports),

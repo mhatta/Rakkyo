@@ -61,7 +61,8 @@ final class TorController {
      * PAUSED: no client, but the proxy ports stay bound and every
      * connection to them is closed at once.  Apps that are set to use the
      * proxy then fail, instead of reaching another app that took the port
-     * (see {@link #pause}).
+     * (see {@link #pause}).  A PAUSED status with a {@link Status#failure}
+     * is a failed start that holds the ports ("Keep the ports" on).
      */
     enum State { STOPPED, STARTING, RUNNING, STOPPING, FAILED, PAUSED }
 
@@ -240,6 +241,17 @@ final class TorController {
         // A client stops with its ports kept (as for a restart).
         stopOnControlThread(State.STOPPING, null, 0);
         final Prefs.Snapshot settings = prefs.snapshot();
+        if (holdPorts(settings)) {
+            setStatus(new Status(State.PAUSED, 0, false, null, 0, settings));
+        }
+    }
+
+    /*
+     * Bind the ports if they are not held yet and refuse every connection
+     * on them.  False, with the status FAILED (PORT_IN_USE) and nothing
+     * held, if another app has one.
+     */
+    private boolean holdPorts(Prefs.Snapshot settings) {
         stopRefusing();
         int port = settings.socksPort;
         try {
@@ -255,11 +267,32 @@ final class TorController {
             Log.w(TAG, "Cannot listen on port " + port + ": " + e.getMessage());
             closePorts();
             setStatus(new Status(State.FAILED, 0, false, Failure.PORT_IN_USE, port, null));
-            return;
+            return false;
         }
         refuse(socksSocket);
         refuse(httpSocket);
-        setStatus(new Status(State.PAUSED, 0, false, null, 0, settings));
+        return true;
+    }
+
+    /*
+     * The client could not start (unusable bridge lines, or Orchid refused
+     * to start).  With "Keep the ports" on, the ports are held as in a
+     * pause, so that no other app can take them and receive what the apps
+     * set up for the proxy send (audit E5): the status is PAUSED with the
+     * failure, and the service stays in the foreground.  Otherwise, and
+     * when the ports cannot be bound, they are closed and the status is
+     * FAILED.
+     */
+    private void failOnControlThread(Failure failure) {
+        if (prefs.isKeepPorts()) {
+            final Prefs.Snapshot settings = prefs.snapshot();
+            if (holdPorts(settings)) {
+                setStatus(new Status(State.PAUSED, 0, false, failure, 0, settings));
+            }
+            return;
+        }
+        closePorts();
+        setStatus(new Status(State.FAILED, 0, false, failure, 0, null));
     }
 
     private void startOnControlThread() {
@@ -271,8 +304,7 @@ final class TorController {
 
         final BridgeLines.Result bridges = BridgeLines.parse(settings.bridges);
         if (settings.useBridges && (!bridges.isValid() || bridges.bridges.isEmpty())) {
-            closePorts();
-            setStatus(new Status(State.FAILED, 0, false, Failure.BAD_BRIDGES, 0, null));
+            failOnControlThread(Failure.BAD_BRIDGES);
             return;
         }
 
@@ -356,8 +388,7 @@ final class TorController {
             Log.e(TAG, "Orchid failed to start", e);
             generation++;
             retire(c);
-            closePorts();
-            setStatus(new Status(State.FAILED, 0, false, Failure.OTHER, 0, null));
+            failOnControlThread(Failure.OTHER);
             return;
         }
 
@@ -372,8 +403,7 @@ final class TorController {
             Log.w(TAG, "Cannot accept on the proxy ports: " + e.getMessage());
             generation++;
             retire(c);
-            closePorts();
-            setStatus(new Status(State.FAILED, 0, false, Failure.OTHER, 0, null));
+            failOnControlThread(Failure.OTHER);
             return;
         }
         client = c;

@@ -248,16 +248,27 @@ final class HomePage extends MainActivity.Page {
             statusDetail.setText("");
             titleColor = R.color.text;
             break;
-        case PAUSED:
-            powerButton.setBackgroundResource(R.drawable.bg_power_off);
-            powerIcon.setColorFilter(activity.getColor(R.color.text_secondary));
+        case PAUSED: {
             powerButton.setContentDescription(activity.getString(R.string.cd_power_connect));
-            statusTitle.setText(R.string.status_paused);
-            statusDetail.setText(s.settings == null ? activity.getString(R.string.status_paused_detail_short)
+            final String paused = s.settings == null ? activity.getString(R.string.status_paused_detail_short)
                     : activity.getResources().getQuantityString(R.plurals.status_paused_detail,
-                            portCount(s.settings), portsText(s.settings)));
-            titleColor = R.color.text;
+                            portCount(s.settings), portsText(s.settings));
+            if (s.failure != null) {
+                // A failed start, the ports held: why, and that they are held.
+                powerButton.setBackgroundResource(R.drawable.bg_power_failed);
+                powerIcon.setColorFilter(activity.getColor(R.color.error));
+                statusTitle.setText(R.string.status_failed);
+                statusDetail.setText(Failures.message(activity, s) + "\n\n" + paused);
+                titleColor = R.color.error;
+            } else {
+                powerButton.setBackgroundResource(R.drawable.bg_power_off);
+                powerIcon.setColorFilter(activity.getColor(R.color.text_secondary));
+                statusTitle.setText(R.string.status_paused);
+                statusDetail.setText(paused);
+                titleColor = R.color.text;
+            }
             break;
+        }
         case FAILED:
             powerButton.setBackgroundResource(R.drawable.bg_power_failed);
             powerIcon.setColorFilter(activity.getColor(R.color.error));

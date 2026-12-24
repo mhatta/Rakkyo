@@ -158,8 +158,16 @@ public final class TorService extends Service implements TorController.Listener 
         switch (status.state) {
         case STARTING:
         case RUNNING:
+            goForeground(status);
+            break;
         case PAUSED:
             goForeground(status);
+            if (status.failure != null) {
+                // A failed start that holds the ports (TorController#failOnControlThread):
+                // tell the user, as for FAILED, and stay in the foreground.
+                final NotificationManager alerts = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                alerts.notify(Notifications.ID_FAILED, Notifications.failed(this, status));
+            }
             break;
         case FAILED:
             // Tell the user even if no screen of the app is open (start at boot).
