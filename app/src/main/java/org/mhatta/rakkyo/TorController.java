@@ -36,6 +36,7 @@ import com.subgraph.orchid.logging.SysLog;
 import com.subgraph.orchid.pow.PowPuzzle;
 import com.subgraph.orchid.pow.PowSolution;
 import com.subgraph.orchid.pow.PowSolver;
+import com.subgraph.orchid.transport.HostResolver;
 import com.subgraph.orchid.transport.WebTunnelTransport;
 
 /**
@@ -315,10 +316,11 @@ final class TorController {
         config.setOnionServicePowSolver(powSolver);
         if (settings.useBridges) {
             config.setUseBridges(true);
-            if (settings.webTunnelDns != null) {
-                // The platform's certificate authorities, and DNS over HTTPS for the server's name.
-                config.registerTransport(new WebTunnelTransport(null, new DnsOverHttps(settings.webTunnelDns)));
-            }
+            // The platform's certificate authorities, and the server's name
+            // looked up with DNS over HTTPS or the system's resolver, keeping
+            // only addresses on the internet (audit E2).
+            config.registerTransport(new WebTunnelTransport(null, new PublicAddresses(settings.webTunnelDns != null
+                    ? new DnsOverHttps(settings.webTunnelDns) : HostResolver.SYSTEM)));
             // Plain, WebTunnel and obfs4 lines, as BridgeLines checked them
             // (Orchid 3.3.0 has obfs4 built in).
             for (BridgeLines.Bridge b : bridges.bridges) {
