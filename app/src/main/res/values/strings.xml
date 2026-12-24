@@ -290,6 +290,7 @@
     <string name="bridge_error_obfs4">Line %d is an obfs4 bridge whose cert= or iat-mode= is missing or cut short. Copy the whole line again, or ask for other bridges.</string>
     <string name="bridge_check_title">Check the bridges</string>
     <string name="bridge_check_servers">WebTunnel connects to these servers. The network you are on can see their names:</string>
+    <string name="bridge_check_local_bridges">These bridges are on this device or the local network:</string>
     <string name="bridge_check_local">⚠ is on this device or the local network, not on the internet. A bridge line from someone else should not point there.</string>
     <plurals name="bridge_check_no_fingerprint">
         <item quantity="one">%d bridge has no fingerprint. Anyone on the way to it, a censor included, can pretend to be it and see that you use Tor. Bridges from the Tor Project always have one.</item>

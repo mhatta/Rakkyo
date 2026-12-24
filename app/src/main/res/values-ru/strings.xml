@@ -305,6 +305,7 @@
     <string name="bridge_error_obfs4">Строка %d — мост obfs4, у которого нет cert= или iat-mode= либо они обрезаны. Скопируйте строку целиком ещё раз или запросите другие мосты.</string>
     <string name="bridge_check_title">Проверьте мосты</string>
     <string name="bridge_check_servers">WebTunnel подключается к этим серверам. Сеть, в которой вы находитесь, видит их имена:</string>
+    <string name="bridge_check_local_bridges">Эти мосты находятся на этом устройстве или в локальной сети:</string>
     <string name="bridge_check_local">Отмеченный ⚠ находится на этом устройстве или в локальной сети, а не в интернете. Строка моста, полученная от кого-то другого, не должна туда указывать.</string>
     <plurals name="bridge_check_no_fingerprint">
         <item quantity="one">У %d моста нет отпечатка. Любой на пути к нему, в том числе цензор, может выдать себя за него и увидеть, что вы пользуетесь Tor. У мостов от Tor Project отпечаток есть всегда.</item>

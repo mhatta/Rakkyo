@@ -105,15 +105,35 @@ final class BridgeLines {
             return badLine == 0;
         }
 
-        /** How many bridges have no fingerprint: anyone on the path to them can impersonate them. */
+        /**
+         * How many bridges have no fingerprint: anyone on the path to them
+         * can impersonate them.  obfs4 bridges are not counted: their cert=
+         * holds the bridge's node ID and public key, and only the bridge can
+         * complete the handshake with them (audit E6).
+         */
         int withoutFingerprint() {
             int n = 0;
             for (Bridge b : bridges) {
-                if (b.fingerprint == null) {
+                if (b.fingerprint == null && !b.isObfs4()) {
                     n++;
                 }
             }
             return n;
+        }
+
+        /**
+         * The plain and obfs4 bridges whose address is on this device or the
+         * local network (audit E1).  WebTunnel servers are shown on their
+         * own ({@link #webTunnelServers()}).
+         */
+        List<Bridge> localBridges() {
+            final List<Bridge> local = new ArrayList<Bridge>();
+            for (Bridge b : bridges) {
+                if (b.local && !b.isWebTunnel()) {
+                    local.add(b);
+                }
+            }
+            return local;
         }
 
         /** The hosts the WebTunnel bridges connect to, each once, in order. */

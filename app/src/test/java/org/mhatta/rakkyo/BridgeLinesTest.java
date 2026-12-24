@@ -57,10 +57,34 @@ public class BridgeLinesTest {
         assertEquals(FP, b.fingerprint);
         assertFalse(b.local);
         assertNull(r.bridges.get(1).fingerprint);
-        assertEquals(1, r.withoutFingerprint());
+        // Its cert= authenticates it: not counted as impersonable (audit E6).
+        assertEquals(0, r.withoutFingerprint());
         assertTrue(r.bridges.get(2).isObfs4());
         // obfs4 bridges are not WebTunnel servers: no name is looked up for them.
         assertTrue(r.webTunnelServers().isEmpty());
+    }
+
+    @Test
+    public void localPlainAndObfs4Bridges() {
+        // Audit E1: the confirmation screen lists these, not only WebTunnel servers.
+        final BridgeLines.Result r = BridgeLines.parse(
+                "obfs4 192.168.1.1:443 " + FP + " cert=" + CERT + " iat-mode=0\n"
+                + "127.0.0.1:443 " + FP + "\n"
+                + "192.0.2.1:443 " + FP + "\n"
+                + "obfs4 198.51.100.8:9001 " + FP + " cert=" + CERT + " iat-mode=0\n"
+                + "webtunnel [2001:db8::1]:443 " + FP + " url=https://localhost/x");
+        assertTrue(r.isValid());
+        assertEquals(2, r.localBridges().size());
+        assertEquals("192.168.1.1", r.localBridges().get(0).host);
+        assertEquals("127.0.0.1", r.localBridges().get(1).host);
+        // The local WebTunnel server is shown among the servers instead.
+        assertEquals(1, r.webTunnelServers().size());
+        assertTrue(r.webTunnelServers().get(0).local);
+    }
+
+    @Test
+    public void plainWithoutFingerprintIsCounted() {
+        assertEquals(1, BridgeLines.parse("192.0.2.1:443").withoutFingerprint());
     }
 
     @Test

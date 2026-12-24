@@ -278,6 +278,7 @@
     <string name="bridge_error_obfs4">%d 行目は obfs4 のブリッジですが、cert= か iat-mode= がないか、途中で切れています。行全体をもう一度コピーするか、別のブリッジを入手してください。</string>
     <string name="bridge_check_title">ブリッジの確認</string>
     <string name="bridge_check_servers">WebTunnel は次のサーバに接続します。その名前は、いま使っているネットワークから見えます。</string>
+    <string name="bridge_check_local_bridges">次のブリッジは、この端末か手元のネットワークを指しています。</string>
     <string name="bridge_check_local">⚠ の付いたものは、この端末か手元のネットワークにあり、インターネット上にはありません。他人から受け取ったブリッジの行が、そこを指しているはずはありません。</string>
     <plurals name="bridge_check_no_fingerprint">
         <item quantity="other">%d 本のブリッジに指紋がありません。そこまでの経路にいる誰でも（検閲者も）そのブリッジになりすまし、あなたが Tor を使っていることを知ることができます。Tor Project が配るブリッジには、必ず指紋があります。</item>

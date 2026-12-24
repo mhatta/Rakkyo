@@ -287,6 +287,7 @@
     <string name="bridge_error_obfs4">خط %d یک پل obfs4 است که cert= یا iat-mode= آن وجود ندارد یا ناقص است. کل خط را دوباره کپی کنید، یا پل‌های دیگری بخواهید.</string>
     <string name="bridge_check_title">پل‌ها را بررسی کنید</string>
     <string name="bridge_check_servers">WebTunnel به این سرورها وصل می‌شود. شبکه‌ای که در آن هستید نام آن‌ها را می‌بیند:</string>
+    <string name="bridge_check_local_bridges">این پل‌ها روی همین دستگاه یا شبکهٔ محلی هستند:</string>
     <string name="bridge_check_local">موردی که با ⚠ نشانه‌گذاری شده روی همین دستگاه یا شبکهٔ محلی است، نه در اینترنت. خط پلی که از کس دیگری گرفته‌اید نباید به آنجا اشاره کند.</string>
     <plurals name="bridge_check_no_fingerprint">
         <item quantity="one">%d پل اثرانگشت ندارد. هر کس در مسیر آن، از جمله سانسورچی، می‌تواند خود را جای آن جا بزند و ببیند که شما از Tor استفاده می‌کنید. پل‌هایی که Tor Project می‌دهد همیشه اثرانگشت دارند.</item>

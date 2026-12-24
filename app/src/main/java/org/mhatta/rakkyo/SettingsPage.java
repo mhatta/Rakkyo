@@ -545,8 +545,10 @@ final class SettingsPage extends MainActivity.Page {
      * What the user should know before new bridge lines are saved, or null
      * if nothing: the servers WebTunnel will connect to (a line may come
      * from a QR code or from someone else, and can point anywhere, the
-     * local network included), and the bridges that anyone on the path can
-     * impersonate, having no fingerprint.
+     * local network included), the other bridges that point to this device
+     * or the local network (only those: a bridge's address is meant to stay
+     * unseen), and the bridges that anyone on the path can impersonate,
+     * having no fingerprint.
      */
     private String checkMessage(BridgeLines.Result result) {
         final StringBuilder sb = new StringBuilder();
@@ -561,6 +563,14 @@ final class SettingsPage extends MainActivity.Page {
                     local = true;
                 }
             }
+        }
+        final List<BridgeLines.Bridge> localBridges = result.localBridges();
+        if (!localBridges.isEmpty()) {
+            sb.append(sb.length() > 0 ? "\n\n" : "").append(activity.getString(R.string.bridge_check_local_bridges));
+            for (BridgeLines.Bridge b : localBridges) {
+                sb.append("\n• ").append(b.host).append(" ⚠");
+            }
+            local = true;
         }
         if (local) {
             sb.append(sb.length() > 0 ? "\n\n" : "").append(activity.getString(R.string.bridge_check_local));

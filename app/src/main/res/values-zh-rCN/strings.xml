@@ -278,6 +278,7 @@
     <string name="bridge_error_obfs4">第 %d 行是 obfs4 网桥，但缺少 cert= 或 iat-mode=，或者不完整。请重新复制整行，或获取其他网桥。</string>
     <string name="bridge_check_title">检查网桥</string>
     <string name="bridge_check_servers">WebTunnel 会连接以下服务器。你所在的网络可以看到它们的名称：</string>
+    <string name="bridge_check_local_bridges">以下网桥位于本设备或本地网络：</string>
     <string name="bridge_check_local">标有 ⚠ 的位于本设备或本地网络，而不在互联网上。别人给你的网桥行不应指向那里。</string>
     <plurals name="bridge_check_no_fingerprint">
         <item quantity="other">有 %d 个网桥没有指纹。通往这些网桥的路径上的任何人，包括审查者，都能冒充它们并看出你在使用 Tor。Tor Project 提供的网桥总是有指纹。</item>
