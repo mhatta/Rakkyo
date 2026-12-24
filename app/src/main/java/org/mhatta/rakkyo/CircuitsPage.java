@@ -281,8 +281,10 @@ final class CircuitsPage extends MainActivity.Page {
         final StringBuilder sb = new StringBuilder();
         sb.append(activity.getString(R.string.relay_country, r.getCountryCode() == null ? unknown
                 : countryName(r.getCountryCode()) + " (" + r.getCountryCode().toUpperCase(Locale.ROOT) + ")"));
+        // A bridge has no version in the consensus: Orchid gives an empty one (audit E7).
         final String version = first ? Formats.versionSeries(r.getVersion()) : r.getVersion();
-        sb.append('\n').append(activity.getString(R.string.relay_version, version == null ? unknown : version));
+        sb.append('\n').append(activity.getString(R.string.relay_version,
+                version == null || version.trim().isEmpty() ? unknown : version));
         if (!first) {
             sb.append('\n').append(activity.getString(R.string.relay_bandwidth, r.getBandwidth() < 0 ? unknown
                     : Formats.bytes(r.getBandwidth() * 1024L, Locale.getDefault())));

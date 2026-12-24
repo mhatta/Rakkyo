@@ -44,5 +44,8 @@ public class FormatsTest {
         assertEquals("arti 1.4", Formats.versionSeries("arti 1.4"));
         assertEquals("Tor 0.4.8", Formats.versionSeries("Tor 0.4.8"));
         assertNull(Formats.versionSeries(null));
+        // A bridge: Orchid gives an empty version (audit E7).
+        assertNull(Formats.versionSeries(""));
+        assertNull(Formats.versionSeries("  "));
     }
 }

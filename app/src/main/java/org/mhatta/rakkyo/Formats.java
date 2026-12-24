@@ -40,10 +40,11 @@ final class Formats {
      * A Tor version cut to its series: "Tor 0.4.8.13" is "Tor 0.4.8.x", and
      * an "-alpha" or other suffix goes too.  For the first relay of a
      * circuit, whose exact version helps pick it out of the consensus
-     * (audit B8).  A version not of that form is returned as it is.
+     * (audit B8).  A version not of that form is returned as it is; none
+     * (null or blank: Orchid gives bridges an empty version) is null.
      */
     static String versionSeries(String version) {
-        if (version == null) {
+        if (version == null || version.trim().isEmpty()) {
             return null;
         }
         final java.util.regex.Matcher m = java.util.regex.Pattern
