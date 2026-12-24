@@ -40,6 +40,8 @@ final class Prefs {
     private static final String WANTS_PAUSED = "wants_paused";
     private static final String SUGGESTED_PASSWORD = "suggested_password";
     private static final String WEBTUNNEL_DNS = "webtunnel_dns";
+    private static final String EXIT_COUNTRIES = "exit_countries";
+    private static final String EXCLUDE_COUNTRIES = "exclude_countries";
     /** The version of the stored settings: absent in 1.0, 2 from 1.1. */
     private static final String SCHEMA = "schema";
     private static final int CURRENT_SCHEMA = 2;
@@ -118,9 +120,14 @@ final class Prefs {
         final String bridges;
         /** How WebTunnel servers are looked up: a DnsOverHttps.Provider, or null for the system's resolver. */
         final DnsOverHttps.Provider webTunnelDns;
+        /** The countries exits must be in (Tor's ExitNodes), as Countries codes; empty for any. */
+        final List<String> exitCountries;
+        /** The countries no relay of a circuit may be in (Tor's ExcludeNodes); empty for none. */
+        final List<String> excludeCountries;
 
         Snapshot(int socksPort, int httpPort, Map<String, String> passwords, boolean isolateDest, boolean safeSocks,
-                boolean ipv6Traffic, boolean useBridges, String bridges, DnsOverHttps.Provider webTunnelDns) {
+                boolean ipv6Traffic, boolean useBridges, String bridges, DnsOverHttps.Provider webTunnelDns,
+                List<String> exitCountries, List<String> excludeCountries) {
             this.socksPort = socksPort;
             this.httpPort = httpPort;
             this.passwords = passwords;
@@ -130,6 +137,8 @@ final class Prefs {
             this.useBridges = useBridges;
             this.bridges = bridges;
             this.webTunnelDns = webTunnelDns;
+            this.exitCountries = exitCountries;
+            this.excludeCountries = excludeCountries;
         }
 
         boolean isPasswordRequired() {
@@ -139,7 +148,8 @@ final class Prefs {
 
     Snapshot snapshot() {
         return new Snapshot(getSocksPort(), isHttpEnabled() ? getHttpPort() : 0, Profiles.passwords(getProfiles()),
-                isIsolateDest(), isSafeSocks(), isIpv6Traffic(), isUseBridges(), getBridges(), getWebTunnelDns());
+                isIsolateDest(), isSafeSocks(), isIpv6Traffic(), isUseBridges(), getBridges(), getWebTunnelDns(),
+                getExitCountries(), getExcludeCountries());
     }
 
     static boolean isValidPort(int port) {
@@ -263,6 +273,24 @@ final class Prefs {
 
     void setWebTunnelDns(DnsOverHttps.Provider provider) {
         sp.edit().putString(WEBTUNNEL_DNS, provider == null ? null : provider.name()).apply();
+    }
+
+    /** None (any exit) by default: choosing countries leaves fewer exits to blend in with. */
+    List<String> getExitCountries() {
+        return Countries.parse(sp.getString(EXIT_COUNTRIES, ""));
+    }
+
+    void setExitCountries(java.util.Collection<String> codes) {
+        sp.edit().putString(EXIT_COUNTRIES, Countries.format(codes)).apply();
+    }
+
+    /** None by default. */
+    List<String> getExcludeCountries() {
+        return Countries.parse(sp.getString(EXCLUDE_COUNTRIES, ""));
+    }
+
+    void setExcludeCountries(java.util.Collection<String> codes) {
+        sp.edit().putString(EXCLUDE_COUNTRIES, Countries.format(codes)).apply();
     }
 
     boolean isStartOnBoot() {

@@ -346,6 +346,15 @@ final class TorController {
         // limit (10000): minutes of one core on a phone, for a service under
         // attack, which is what Tor asks of its clients too.
         config.setOnionServicePowSolver(powSolver);
+        // Countries for the exits, and countries no relay may be in.  Orchid
+        // reads them when it starts, so a change needs a reconnect
+        // (needsRestart).  A stream for which no exit fits fails.
+        if (!settings.exitCountries.isEmpty()) {
+            config.setExitNodes(Countries.nodeFilters(settings.exitCountries));
+        }
+        if (!settings.excludeCountries.isEmpty()) {
+            config.setExcludeNodes(Countries.nodeFilters(settings.excludeCountries));
+        }
         if (settings.useBridges) {
             config.setUseBridges(true);
             // The platform's certificate authorities, and the server's name
@@ -595,7 +604,8 @@ final class TorController {
 
     /**
      * Apply the current settings to the running client, where it can take
-     * them without a restart: the passwords (profiles), the isolation by
+     * them without a restart (not the countries, which Orchid reads when it
+     * starts): the passwords (profiles), the isolation by
      * destination, SafeSocks and IPv6Traffic, which Orchid reads for each
      * new request.
      * The connections of a profile that was removed or given a new
@@ -640,7 +650,8 @@ final class TorController {
                 }
                 setStatus(new Status(s.state, s.percent, s.dormant, s.failure, s.failedPort,
                         new Prefs.Snapshot(old.socksPort, old.httpPort, now.passwords, now.isolateDest,
-                                now.safeSocks, now.ipv6Traffic, old.useBridges, old.bridges, old.webTunnelDns)));
+                                now.safeSocks, now.ipv6Traffic, old.useBridges, old.bridges, old.webTunnelDns,
+                                old.exitCountries, old.excludeCountries)));
             }
         });
     }
@@ -648,6 +659,8 @@ final class TorController {
     /** Whether the client must be restarted to use these settings (after applySettings). */
     static boolean needsRestart(Prefs.Snapshot running, Prefs.Snapshot wanted) {
         return running.socksPort != wanted.socksPort || running.httpPort != wanted.httpPort
+                || !running.exitCountries.equals(wanted.exitCountries)
+                || !running.excludeCountries.equals(wanted.excludeCountries)
                 || running.useBridges != wanted.useBridges
                 || (wanted.useBridges && (!running.bridges.equals(wanted.bridges)
                         || running.webTunnelDns != wanted.webTunnelDns));

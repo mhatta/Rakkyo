@@ -54,8 +54,8 @@ final class SettingsPage extends MainActivity.Page {
 
     /** The text of the open bridge dialog, for the lines of a QR code; null when it is closed. */
     private EditText bridgeEdit;
-    private Row socksPort, http, httpPort, isolate, safeSocks, ipv6, keepPorts, bridges, bridgeLines, webTunnelDns, boot, battery,
-            geoip;
+    private Row socksPort, http, httpPort, isolate, safeSocks, ipv6, exitCountries, excludeCountries, keepPorts, bridges,
+            bridgeLines, webTunnelDns, boot, battery, geoip;
     /** The Apps section, rebuilt by refresh(): the password switch, a row per profile, "Add an app". */
     private ViewGroup apps;
 
@@ -116,6 +116,12 @@ final class SettingsPage extends MainActivity.Page {
             prefs.setIpv6Traffic(on);
             refresh();
         });
+        exitCountries = row(section, R.string.setting_exit_countries);
+        exitCountries.summary(activity.getString(R.string.setting_exit_countries_summary));
+        exitCountries.onClick(v -> askCountries(true));
+        excludeCountries = row(section, R.string.setting_exclude_countries);
+        excludeCountries.summary(activity.getString(R.string.setting_exclude_countries_summary));
+        excludeCountries.onClick(v -> askCountries(false));
         keepPorts = row(section, R.string.setting_keep_ports);
         keepPorts.summary(activity.getString(R.string.setting_keep_ports_summary));
         keepPorts.toggle(on -> {
@@ -181,6 +187,11 @@ final class SettingsPage extends MainActivity.Page {
         isolate.checked(prefs.isIsolateDest());
         safeSocks.checked(prefs.isSafeSocks());
         ipv6.checked(prefs.isIpv6Traffic());
+        final List<String> exits = prefs.getExitCountries();
+        exitCountries.value(exits.isEmpty() ? activity.getString(R.string.countries_any) : Countries.shortList(exits));
+        final List<String> excluded = prefs.getExcludeCountries();
+        excludeCountries.value(excluded.isEmpty() ? activity.getString(R.string.countries_none)
+                : Countries.shortList(excluded));
         keepPorts.checked(prefs.isKeepPorts());
         bridges.checked(prefs.isUseBridges());
         final BridgeLines.Result lines = BridgeLines.parse(prefs.getBridges());
@@ -377,6 +388,47 @@ final class SettingsPage extends MainActivity.Page {
         final boolean show = s != null && s.isActive() && s.settings != null
                 && TorController.needsRestart(s.settings, prefs.snapshot());
         UiUtil.show(restartBanner, show);
+    }
+
+    /*
+     * The countries for the exits (exit) or to keep out of circuits.  Every
+     * country Java knows, by its name in the user's language; the ones
+     * chosen are checked.  Clear goes back to any exit, or none excluded.
+     */
+    private void askCountries(final boolean exit) {
+        final java.util.Locale locale = java.util.Locale.getDefault();
+        final List<String> codes = Countries.byName(locale);
+        final java.util.Set<String> chosen = new java.util.TreeSet<String>(
+                exit ? prefs.getExitCountries() : prefs.getExcludeCountries());
+        final String[] labels = new String[codes.size()];
+        final boolean[] checked = new boolean[codes.size()];
+        for (int i = 0; i < labels.length; i++) {
+            labels[i] = Countries.label(codes.get(i), locale);
+            checked[i] = chosen.contains(codes.get(i));
+        }
+        new AlertDialog.Builder(activity)
+                .setTitle(exit ? R.string.setting_exit_countries : R.string.setting_exclude_countries)
+                .setMultiChoiceItems(labels, checked, (d, which, on) -> {
+                    if (on) {
+                        chosen.add(codes.get(which));
+                    } else {
+                        chosen.remove(codes.get(which));
+                    }
+                })
+                .setPositiveButton(android.R.string.ok, (d, w) -> saveCountries(exit, chosen))
+                .setNeutralButton(R.string.countries_clear,
+                        (d, w) -> saveCountries(exit, java.util.Collections.<String>emptySet()))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void saveCountries(boolean exit, java.util.Collection<String> codes) {
+        if (exit) {
+            prefs.setExitCountries(codes);
+        } else {
+            prefs.setExcludeCountries(codes);
+        }
+        refresh();
     }
 
     private void askPort(final boolean socks) {
