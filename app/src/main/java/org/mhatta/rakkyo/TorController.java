@@ -33,6 +33,9 @@ import com.subgraph.orchid.TrafficInfo;
 import com.subgraph.orchid.logging.LogHandler;
 import com.subgraph.orchid.logging.Logger;
 import com.subgraph.orchid.logging.SysLog;
+import com.subgraph.orchid.pow.PowPuzzle;
+import com.subgraph.orchid.pow.PowSolution;
+import com.subgraph.orchid.pow.PowSolver;
 import com.subgraph.orchid.transport.WebTunnelTransport;
 
 /**
@@ -131,6 +134,8 @@ final class TorController {
     private ServerSocket httpSocket;
     /** Accepting and closing connections on the ports while PAUSED. */
     private final List<Refuser> refusers = new java.util.ArrayList<Refuser>();
+    /** The puzzle solver for onion services, kept from one client to the next. */
+    private final PowSolver powSolver = new LazyPowSolver();
 
     static synchronized TorController get(Context context) {
         if (instance == null) {
@@ -302,6 +307,12 @@ final class TorController {
         config.setDormantClientTimeout(1, TimeUnit.HOURS);
         // What apps have not read yet, within this app's heap.
         config.setMaxUnreadBytes(Limits.maxUnreadBytes(memoryClass()));
+        // Onion services that ask for proof of work (Orchid 3.5.0, orchid-pow).
+        // Given here rather than found by ServiceLoader, so that R8 and the
+        // service file have nothing to agree on.  The effort stays at Tor's
+        // limit (10000): minutes of one core on a phone, for a service under
+        // attack, which is what Tor asks of its clients too.
+        config.setOnionServicePowSolver(powSolver);
         if (settings.useBridges) {
             config.setUseBridges(true);
             if (settings.webTunnelDns != null) {
@@ -365,6 +376,34 @@ final class TorController {
         }
         client = c;
         watchNetwork();
+    }
+
+    /*
+     * orchid-pow's Equi-X solver keeps 2.3 MB of working memory: made at the
+     * first puzzle, not when the app starts, since most onion services ask
+     * for none.
+     */
+    private static final class LazyPowSolver implements PowSolver {
+        private PowSolver solver;
+
+        public String getName() {
+            return "Equi-X (Java)";
+        }
+
+        public boolean supports(String type) {
+            return PowPuzzle.TYPE_V1.equals(type);
+        }
+
+        public PowSolution solve(PowPuzzle puzzle) throws InterruptedException {
+            return get().solve(puzzle);
+        }
+
+        private synchronized PowSolver get() {
+            if (solver == null) {
+                solver = new com.subgraph.orchid.equix.EquiXPowSolver();
+            }
+            return solver;
+        }
     }
 
     /* The heap this app may use, in MiB (no largeHeap), or 0 if unknown. */

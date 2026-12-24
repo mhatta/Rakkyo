@@ -177,6 +177,15 @@ BSD-3-Clause; see [LICENSE](LICENSE).  Orchid is BSD-3-Clause, the GeoIP
 database CC BY-SA 4.0, and the icons are from Feather (MIT); the app shows
 these notices under Settings › Licenses.
 
+The APK also contains orchid-pow (`org.mhatta:orchid-pow`), Orchid's
+solver of the client puzzle of onion services, a Java port of tevador's
+HashX and Equi-X.  It is under the GNU Lesser General Public License,
+version 3, whose text and that of the GNU GPL, version 3, are in the same
+notices.  You may replace it with a modified version: build Rakkyo from
+this source with your orchid-pow in place of the one from Maven Central
+(a jar in `app/libs/` and `implementation files(...)` in
+`app/build.gradle`).
+
 "Tor" is a trademark of The Tor Project; all rights reserved.  This
 product is not endorsed or sponsored by, or affiliated with, the Tor
 Project.  Rakkyo contains no Tor software: it uses Orchid, an independent

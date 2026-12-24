@@ -16,5 +16,7 @@
 
 # Neither Orchid nor Rakkyo uses reflection, and the Android components are
 # kept by the rules that aapt writes from the manifest and the layouts, so
-# no other rule is needed.  If a release build misbehaves where the debug
+# no other rule is needed.  Orchid would look for a proof-of-work solver
+# with ServiceLoader; Rakkyo gives it orchid-pow's directly instead
+# (TorController), so the solver is kept as any other class it uses.  If a release build misbehaves where the debug
 # build does not, look here first.

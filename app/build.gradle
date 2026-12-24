@@ -54,6 +54,9 @@ android {
 
 dependencies {
     implementation 'org.mhatta:orchid:3.5.0'
+    // The client puzzle of onion services (Equi-X in pure Java), LGPL-3.0:
+    // a jar of its own so that Orchid stays BSD.  See README, "License".
+    implementation 'org.mhatta:orchid-pow:3.5.0'
 
     testImplementation 'junit:junit:4.13.2'
 }
