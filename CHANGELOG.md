@@ -18,15 +18,6 @@ With Orchid 3.5.0.  Orchid 3.4.0 and 3.5.0 come in together.
 - A connection whose relay stops answering is no longer used, and a
   circuit that closes while apps use it no longer holds them up.
 
-### Settings
-
-- Privacy › Exit countries: leave the Tor network only from relays in the
-  countries you choose.  Privacy › Countries to avoid: use no relay in
-  them, at any hop.  Neither is set by default; both leave fewer relays
-  to blend in with, and a destination that no exit in the chosen
-  countries allows cannot be reached.  Onion services are not affected,
-  and bridges are used wherever they are.
-
 ### Connecting
 
 - Home says when the device's clock is an hour or more from the relays',

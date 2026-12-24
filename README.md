@@ -27,8 +27,6 @@ and there is another underneath, like onion routing.
   address); can refuse such connections (SafeSocks)
 - IPv6 destinations through exits that allow them (Tor's IPv6Traffic), on
   by default
-- Optionally, the countries exits must be in (ExitNodes) and countries
-  whose relays are not used (ExcludeNodes)
 - Onion services that ask for proof of work while under attack (orchid-pow)
 - New identity (at most once every 10 seconds, as in Tor)
 - The circuits in use, with the country of each relay; entry guards on a

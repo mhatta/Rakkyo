@@ -287,13 +287,6 @@
     <string name="setting_safe_socks_summary">An app that gives only an IP address has looked the host name up itself, where the network could see it. Refusing makes such apps fail instead; apps that connect to an IP address on purpose fail too.</string>
     <string name="setting_ipv6">IPv6 destinations</string>
     <string name="setting_ipv6_summary">Let exits connect over IPv6, for sites that have only an IPv6 address and for apps that give one. Off: IPv4 only, as before 1.5.0.</string>
-    <string name="setting_exit_countries">Exit countries</string>
-    <string name="setting_exit_countries_summary">Leave the Tor network only from relays in these countries. Fewer exits: your traffic stands out more, sites may see you as someone in that country, and if no exit there allows a destination, it cannot be reached. Onion services are not affected.</string>
-    <string name="setting_exclude_countries">Countries to avoid</string>
-    <string name="setting_exclude_countries_summary">Use no relay in these countries, at any hop of a circuit. Fewer relays to blend in with. The bridges you enter are used wherever they are.</string>
-    <string name="countries_any">Any</string>
-    <string name="countries_none">None</string>
-    <string name="countries_clear">Clear</string>
     <string name="profile_address_only">%d by IP address</string>
     <plurals name="leak_text">
         <item quantity="one">%d connection since connecting gave only an IP address, not a host name: the app looked the name up itself, outside Tor, so the network you are on could see which site it was. Set the app to resolve host names through the proxy (often called remote DNS, or socks5h).</item>
