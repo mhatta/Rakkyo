@@ -254,9 +254,17 @@
     <string name="bridge_trouble_name_lookup_doh">即使使用 DNS over HTTPS，也无法解析网桥服务器的名称。请尝试另一个 DNS over HTTPS 服务，或获取其他网桥。</string>
     <string name="bridge_trouble_connect">无法连接到网桥：它们可能在此网络中被封锁，或已停止运行。请获取其他网桥。</string>
     <string name="bridge_trouble_timeout">连接网桥超时：此网络可能在减慢或封锁它们。请稍等，或获取其他网桥。</string>
-    <string name="bridge_trouble_transport">网桥有响应，但 obfs4 或 WebTunnel 连接失败。网桥行可能已过期或不完整，请获取其他网桥。</string>
+    <string name="bridge_trouble_transport">网桥有响应，但 obfs4 或 WebTunnel 连接失败。网桥行可能已过期或不完整，请获取其他网桥。如果所有 obfs4 网桥都失败，请检查设备的日期、时间和时区是否正确。</string>
     <string name="bridge_trouble_link">已连接到网桥，但与其进行的 Tor 握手失败，或者它不是其指纹所对应的网桥。请获取其他网桥。</string>
     <string name="action_bridge_settings">网桥设置</string>
+    <string name="clock_title">设备时钟似乎不准</string>
+    <plurals name="clock_ahead">
+        <item quantity="other">时钟比中继快了约 %d 小时。Tor 要求时钟误差在一小时左右以内，否则中继和 obfs4 网桥会拒绝连接：请在系统设置中将日期、时间和时区设为自动。</item>
+    </plurals>
+    <plurals name="clock_behind">
+        <item quantity="other">时钟比中继慢了约 %d 小时。Tor 要求时钟误差在一小时左右以内，否则中继和 obfs4 网桥会拒绝连接：请在系统设置中将日期、时间和时区设为自动。</item>
+    </plurals>
+    <string name="action_date_settings">日期和时间设置</string>
     <string name="leak_title">有应用在 Tor 之外解析主机名</string>
     <string name="leak_no_profile">无密码</string>
     <string name="leak_app_count">%1$s（%2$d）</string>

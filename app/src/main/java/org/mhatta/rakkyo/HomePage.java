@@ -64,6 +64,8 @@ final class HomePage extends MainActivity.Page {
     private final View newIdentityButton;
     private final View bridgeCard;
     private final TextView bridgeText;
+    private final View clockCard;
+    private final TextView clockText;
     /** When the client began to connect (elapsed realtime), or 0. */
     private long startingSince;
 
@@ -118,6 +120,9 @@ final class HomePage extends MainActivity.Page {
         bridgeCard = find(R.id.bridge_card);
         bridgeText = find(R.id.bridge_text);
         find(R.id.bridge_settings_button).setOnClickListener(v -> activity.showTab(MainActivity.TAB_SETTINGS));
+        clockCard = find(R.id.clock_card);
+        clockText = find(R.id.clock_text);
+        find(R.id.clock_settings_button).setOnClickListener(v -> openDateSettings());
 
         final int[] stepNames = { R.string.step_directory, R.string.step_consensus, R.string.step_descriptors, R.string.step_circuit };
         for (int i = 0; i < steps.length; i++) {
@@ -207,6 +212,9 @@ final class HomePage extends MainActivity.Page {
         UiUtil.show(cancelButton, starting);
         if (!starting) {
             UiUtil.show(bridgeCard, false);
+        }
+        if (!starting && !running) {
+            UiUtil.show(clockCard, false);
         }
         UiUtil.show(closePortsButton, s.state == TorController.State.PAUSED);
         UiUtil.show(proxyCard, running);
@@ -397,11 +405,13 @@ final class HomePage extends MainActivity.Page {
     private void refreshLive() {
         if (status != null && status.state == TorController.State.STARTING) {
             renderBridgeTrouble();
+            renderClock();
             return;
         }
         if (status == null || status.state != TorController.State.RUNNING) {
             return;
         }
+        renderClock();
         final TrafficInfo t = controller.traffic();
         if (t != null) {
             final Locale locale = Locale.getDefault();
@@ -433,6 +443,29 @@ final class HomePage extends MainActivity.Page {
         UiUtil.show(bridgeCard, reason != null);
         if (reason != null) {
             bridgeText.setText(BridgeTrouble.message(reason, settings.webTunnelDns != null));
+        }
+    }
+
+    /*
+     * The device's clock is more than an hour from the relays' (Orchid
+     * 3.4.0): Tor and obfs4 bridges fail with it.  Known once three relays
+     * have been reached; through obfs4 bridges with a wrong clock none is,
+     * which the advice for a failing transport covers.
+     */
+    private void renderClock() {
+        final int hours = ClockSkew.hours(controller.clockSkew());
+        UiUtil.show(clockCard, hours != 0);
+        if (hours != 0) {
+            clockText.setText(activity.getResources().getQuantityString(
+                    hours > 0 ? R.plurals.clock_ahead : R.plurals.clock_behind, Math.abs(hours), Math.abs(hours)));
+        }
+    }
+
+    private void openDateSettings() {
+        try {
+            activity.startActivity(new android.content.Intent(android.provider.Settings.ACTION_DATE_SETTINGS));
+        } catch (android.content.ActivityNotFoundException e) {
+            Toast.makeText(activity, R.string.no_app_for_link, Toast.LENGTH_SHORT).show();
         }
     }
 

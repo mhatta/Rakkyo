@@ -254,9 +254,17 @@
     <string name="bridge_trouble_name_lookup_doh">DNS over HTTPS でも、ブリッジのサーバ名を解決できません。もう一方の DNS over HTTPS のサービスを試すか、別のブリッジを入手してください。</string>
     <string name="bridge_trouble_connect">ブリッジに接続できません。このネットワークで遮断されているか、ブリッジが止まっているのかもしれません。別のブリッジを入手してください。</string>
     <string name="bridge_trouble_timeout">ブリッジへの接続が時間切れになります。このネットワークが遅らせているか、遮断しているのかもしれません。少し待つか、別のブリッジを入手してください。</string>
-    <string name="bridge_trouble_transport">ブリッジは応答しますが、obfs4 か WebTunnel の接続に失敗します。ブリッジの行が古いか、途中で切れているのかもしれません。別のブリッジを入手してください。</string>
+    <string name="bridge_trouble_transport">ブリッジは応答しますが、obfs4 か WebTunnel の接続に失敗します。ブリッジの行が古いか、途中で切れているのかもしれません。別のブリッジを入手してください。obfs4 のブリッジがすべて失敗するときは、端末の日付・時刻・タイムゾーンが正しいかも確かめてください。</string>
     <string name="bridge_trouble_link">ブリッジには届きましたが、Tor のハンドシェイクに失敗したか、指紋が示すブリッジではありませんでした。別のブリッジを入手してください。</string>
     <string name="action_bridge_settings">ブリッジの設定</string>
+    <string name="clock_title">端末の時計がずれているようです</string>
+    <plurals name="clock_ahead">
+        <item quantity="other">時計が中継より約 %d 時間進んでいます。Tor は時計がおよそ 1 時間以内で合っていないと、中継や obfs4 のブリッジにつながりません。システムの設定で、日付・時刻・タイムゾーンを自動にしてください。</item>
+    </plurals>
+    <plurals name="clock_behind">
+        <item quantity="other">時計が中継より約 %d 時間遅れています。Tor は時計がおよそ 1 時間以内で合っていないと、中継や obfs4 のブリッジにつながりません。システムの設定で、日付・時刻・タイムゾーンを自動にしてください。</item>
+    </plurals>
+    <string name="action_date_settings">日付と時刻の設定</string>
     <string name="leak_title">Tor の外で名前を調べているアプリがあります</string>
     <string name="leak_no_profile">パスワードなし</string>
     <string name="leak_app_count">%1$s（%2$d）</string>

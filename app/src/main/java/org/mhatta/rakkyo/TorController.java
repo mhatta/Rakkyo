@@ -790,6 +790,20 @@ final class TorController {
         return c == null ? null : c.getBridgeConnectionFailures();
     }
 
+    /**
+     * How far the device's clock seems to be from the relays', in seconds
+     * (positive: ahead), or null when no client runs or fewer than three
+     * relays have said (Orchid 3.4.0).  Cheap; any thread.
+     */
+    Long clockSkew() {
+        final TorClient c = client;
+        if (c == null) {
+            return null;
+        }
+        final java.util.OptionalLong skew = c.getClockSkew();
+        return skew.isPresent() ? skew.getAsLong() : null;
+    }
+
     /** Bytes sent and received, or null when no client runs.  Cheap; any thread. */
     TrafficInfo traffic() {
         final TorClient c = client;
