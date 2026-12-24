@@ -17,7 +17,9 @@ jobs:
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with:
           distribution: temurin
-          java-version: 17
+          # As the release and F-Droid build (release guide 1.0): R8 and
+          # the APK are checked with the JDK they are made with.
+          java-version: 21
       - uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
       # The runner image has the Android SDK; Gradle installs the platform it needs.
       # Every download is checked against gradle/verification-metadata.xml.
@@ -25,6 +27,21 @@ jobs:
       # before the release.
       - name: Unit tests, lint, debug and release APKs
         run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug assembleRelease
+      # The release is meant to be reproducible: the unsigned APK built in two
+      # fresh clones of the same commit must be identical, byte for byte, or
+      # F-Droid will not publish the developer's signed APK.  Fresh clones,
+      # as in the release guide: a working tree that has built other tasks
+      # can lay out the ZIP differently.
+      - name: Reproducible release APK
+        run: |
+          for d in a b; do
+            git clone -q "$GITHUB_WORKSPACE" "$RUNNER_TEMP/$d"
+            git -C "$RUNNER_TEMP/$d" checkout -q "$GITHUB_SHA"
+            (cd "$RUNNER_TEMP/$d" && ./gradlew --no-daemon assembleRelease)
+          done
+          APK=app/build/outputs/apk/release/app-release-unsigned.apk
+          cmp "$RUNNER_TEMP/a/$APK" "$RUNNER_TEMP/b/$APK"
+          sha256sum "$RUNNER_TEMP/a/$APK"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: rakkyo-debug
