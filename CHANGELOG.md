@@ -5,6 +5,9 @@
 - Turning "Require a password" off no longer deletes the apps set up in
   Settings › Apps: they and their passwords are kept, and work again when
   it is turned back on (#14).
+- The marks ⚠ for bridges on this device or the local network, and the
+  check of WebTunnel servers' names, also know IPv6 addresses that carry a
+  local IPv4 address (::192.168.1.1) and 240.0.0.0/4.
 
 ## 1.6.0 (2026-12-24)
 

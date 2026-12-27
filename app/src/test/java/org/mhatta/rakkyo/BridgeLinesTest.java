@@ -151,6 +151,13 @@ public class BridgeLinesTest {
         assertTrue(BridgeLines.isLocalHost("100.64.1.1"));
         assertTrue(BridgeLines.isLocalHost("fd00::1"));
         assertTrue(BridgeLines.isLocalHost("127.0.0.1"));
+        // An IPv4 address in an IPv6 one, and 240.0.0.0/4 (audit G3)
+        assertTrue(BridgeLines.isLocalHost("::127.0.0.1"));
+        assertTrue(BridgeLines.isLocalHost("::192.168.1.1"));
+        assertTrue(BridgeLines.isLocalHost("::ffff:192.168.1.1"));
+        assertTrue(BridgeLines.isLocalHost("240.0.0.1"));
+        assertTrue(BridgeLines.isLocalHost("192.0.0.8"));
+        assertFalse(BridgeLines.isLocalHost("::192.0.2.1"));
         assertFalse(BridgeLines.isLocalHost("192.0.2.1"));
         assertFalse(BridgeLines.isLocalHost("2001:db8::1"));
         assertFalse(BridgeLines.isLocalHost("example.com"));

@@ -1,7 +1,6 @@
 package org.mhatta.rakkyo;
 
 import java.net.Inet4Address;
-import java.net.Inet6Address;
 import java.net.InetAddress;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -13,6 +12,7 @@ import java.util.Locale;
 import java.util.Map;
 
 import com.subgraph.orchid.config.TorConfigBridgeLine;
+import com.subgraph.orchid.data.InternalAddresses;
 import com.subgraph.orchid.transport.WebTunnelTransport;
 import com.subgraph.orchid.transport.obfs4.Obfs4Transport;
 
@@ -361,18 +361,16 @@ final class BridgeLines {
         }
     }
 
+    /*
+     * Orchid's rule for addresses that nothing on the internet has, which
+     * also reads the IPv4 address in an IPv6 one (::192.168.1.1) and takes
+     * in 240.0.0.0/4 (audit G3), and 192.0.0.0/24, which it leaves out.
+     */
     static boolean isLocalAddress(InetAddress a) {
-        if (a.isLoopbackAddress() || a.isAnyLocalAddress() || a.isLinkLocalAddress() || a.isSiteLocalAddress()
-                || a.isMulticastAddress()) {
+        if (InternalAddresses.isInternal(a)) {
             return true;
         }
         final byte[] b = a.getAddress();
-        if (a instanceof Inet4Address) {
-            // 0.0.0.0/8, 100.64.0.0/10 (carrier-grade NAT), 192.0.0.0/24, 255.255.255.255
-            return (b[0] & 0xff) == 0 || ((b[0] & 0xff) == 100 && (b[1] & 0xc0) == 64)
-                    || ((b[0] & 0xff) == 192 && b[1] == 0 && b[2] == 0) || (b[0] & b[1] & b[2] & b[3]) == -1;
-        }
-        // fc00::/7 (unique local)
-        return a instanceof Inet6Address && (b[0] & 0xfe) == 0xfc;
+        return a instanceof Inet4Address && (b[0] & 0xff) == 192 && b[1] == 0 && b[2] == 0;
     }
 }
