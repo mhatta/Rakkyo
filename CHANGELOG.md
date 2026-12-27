@@ -2,9 +2,9 @@
 
 ## 1.7.0 (unreleased)
 
-With Orchid 3.6.0.
+With Orchid 3.6.1.  Orchid 3.6.0 and 3.6.1 come in together.
 
-### Orchid 3.6.0
+### Orchid 3.6.0 and 3.6.1
 
 - Bridges get 15 seconds to answer, not 5: a slow WebTunnel or obfs4
   bridge was given up while it was still answering.
@@ -14,6 +14,8 @@ With Orchid 3.6.0.
   ("www.example.onion").
 - Limits on how long a relay may take over a handshake and a directory over
   an answer; a guard is no longer blamed for a connection that Orchid closed.
+- A port that no exit serves no longer makes Orchid build circuits that
+  cannot carry it, for an hour after an app asked for it.
 
 ### Settings
 

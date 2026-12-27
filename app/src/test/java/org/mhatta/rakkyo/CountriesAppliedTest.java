@@ -68,6 +68,31 @@ public class CountriesAppliedTest {
         assertEquals(countries("DE", "FR", "JP", "NL"), middles);
     }
 
+    /*
+     * A port that no exit in the exit countries serves (here 25, which only
+     * US exits do) must not leave the other ports without an exit: Orchid
+     * looks for an exit for all of them at once, whichever app asked, and
+     * remembers a port for an hour.  It did up to Orchid 3.6.0.
+     */
+    @Test
+    public void aPortOnlyOtherCountriesServeHoldsUpNoOther() throws Exception {
+        final CircuitPathChooser chooser = chooser();
+        Countries.apply(client.getConfig(), Countries.parse("de,nl"), NONE);
+        for (int i = 0; i < TRIES; i++) {
+            final Router exit = chooser.chooseExitNodeForTargets(Arrays.asList(port(80), port(443), port(25)));
+            assertTrue(String.valueOf(exit), exit != null && countries("DE", "NL").contains(exit.getCountryCode()));
+        }
+    }
+
+    private static ExitTarget port(final int port) {
+        return proxy(ExitTarget.class, new InvocationHandler() {
+            @Override
+            public Object invoke(Object proxy, Method m, Object[] args) {
+                return m.getName().equals("getPort") ? (Object) port : none(m);
+            }
+        });
+    }
+
     /* A relay that the database cannot place could be in a country to avoid. */
     @Test
     public void noRelayOfUnknownCountryWithCountriesToAvoid() throws Exception {
@@ -149,6 +174,7 @@ public class CountriesAppliedTest {
                 case "getEstimatedBandwidth": return 1000;
                 case "getCurrentDescriptor": return descriptor;
                 case "isExit": return exit;
+                case "exitPolicyAccepts": return exit && (country.equals("US") || !args[args.length - 1].equals(25));
                 case "isBadExit": case "isHibernating": case "isMiddleOnly": case "isDirectoryAuthority": return false;
                 default: return m.getReturnType() == boolean.class ? Boolean.TRUE : none(m);
                 }
