@@ -210,7 +210,7 @@ final class SettingsPage extends MainActivity.Page {
     private void refreshApps() {
         apps.removeAllViews();
         final List<Profiles.Profile> profiles = prefs.getProfiles();
-        final boolean required = !profiles.isEmpty();
+        final boolean required = prefs.isPasswordRequired();
         final Row require = row(apps, R.string.setting_require_password);
         require.summary(activity.getString(required ? R.string.setting_require_password_on
                 : R.string.setting_require_password_off));
@@ -219,10 +219,16 @@ final class SettingsPage extends MainActivity.Page {
                 prefs.setPasswordRequired(true, activity.getString(R.string.profile_default_name));
                 refresh();
             } else {
-                confirmNoPassword();
+                confirmNoPassword(activity.getString(R.string.no_password_message) + "\n\n"
+                        + activity.getString(R.string.no_password_kept),
+                        () -> prefs.setPasswordRequired(false, null));
             }
         });
         require.checked(required);
+        if (!required) {
+            // The profiles are kept, but their passwords mean nothing now.
+            return;
+        }
         // Requests since connecting, by profile (null when not connected).
         final ProxyStatistics stats = TorController.get(activity).statistics();
         for (final Profiles.Profile p : profiles) {
@@ -234,7 +240,7 @@ final class SettingsPage extends MainActivity.Page {
             r.chevron();
             r.onClick(v -> showProfile(p.name));
         }
-        if (required && profiles.size() < Profiles.MAX) {
+        if (profiles.size() < Profiles.MAX) {
             final Row add = row(apps, R.string.profile_add);
             add.summary(activity.getString(R.string.profile_add_summary));
             add.chevron();
@@ -253,12 +259,12 @@ final class SettingsPage extends MainActivity.Page {
     }
 
     /* Turning the password off lets every app on the device use the proxy: say so first. */
-    private void confirmNoPassword() {
+    private void confirmNoPassword(String message, Runnable action) {
         new AlertDialog.Builder(activity)
                 .setTitle(R.string.no_password_title)
-                .setMessage(R.string.no_password_message)
+                .setMessage(message)
                 .setPositiveButton(R.string.no_password_confirm, (d, w) -> {
-                    prefs.setPasswordRequired(false, null);
+                    action.run();
                     refresh();
                 })
                 .setNegativeButton(android.R.string.cancel, null)
@@ -345,8 +351,9 @@ final class SettingsPage extends MainActivity.Page {
                         break;
                     default:
                         if (prefs.getProfiles().size() == 1) {
-                            // The last one: deleting it would turn the password off.
-                            confirmNoPassword();
+                            // The last one: deleting it turns the password off.
+                            confirmNoPassword(activity.getString(R.string.no_password_message),
+                                    () -> prefs.removeProfile(p.name));
                         } else {
                             confirm(R.string.profile_delete, activity.getString(R.string.profile_delete_message, p.name), () -> {
                                 prefs.removeProfile(p.name);

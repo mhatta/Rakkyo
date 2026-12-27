@@ -242,6 +242,7 @@
     <string name="profile_delete_message">%s больше не сможет подключаться. Его открытые соединения будут закрыты.</string>
     <string name="no_password_title">Отключить пароль?</string>
     <string name="no_password_message">Любое приложение на этом устройстве, в том числе те, что вы не настраивали, сможет пользоваться прокси и его цепочками и узнать, что вы пользуетесь Tor. Отключайте пароль, только если нужное вам приложение не умеет его отправлять, как настройка прокси Wi-Fi.</string>
+    <string name="no_password_kept">Настроенные здесь приложения и их пароли сохранятся до повторного включения.</string>
     <string name="no_password_confirm">Отключить</string>
     <plurals name="password_profiles">
         <item quantity="one">Пароль: обязателен, для %d приложения (имя пользователя любое)</item>

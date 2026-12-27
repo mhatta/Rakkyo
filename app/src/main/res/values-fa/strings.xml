@@ -232,6 +232,7 @@
     <string name="profile_delete_message">%s دیگر نمی‌تواند وصل شود. اتصال‌های باز آن بسته می‌شوند.</string>
     <string name="no_password_title">گذرواژه خاموش شود؟</string>
     <string name="no_password_message">همهٔ برنامه‌های این دستگاه، حتی آن‌هایی که تنظیم نکرده‌اید، می‌توانند از پراکسی و مدارهای آن استفاده کنند و بفهمند که شما از Tor استفاده می‌کنید. فقط اگر برنامه‌ای که نیاز دارید نمی‌تواند گذرواژه بفرستد، مانند تنظیم پراکسی Wi-Fi، آن را خاموش کنید.</string>
+    <string name="no_password_kept">برنامه‌هایی که اینجا تنظیم کرده‌اید و گذرواژه‌هایشان نگه داشته می‌شوند تا وقتی دوباره آن را روشن کنید.</string>
     <string name="no_password_confirm">خاموش کردن</string>
     <plurals name="password_profiles">
         <item quantity="one">گذرواژه: لازم است، برای %d برنامه (هر نام کاربری پذیرفته می‌شود)</item>

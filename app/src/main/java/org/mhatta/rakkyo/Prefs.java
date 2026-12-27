@@ -27,6 +27,8 @@ final class Prefs {
     /** 1.0's single password; moved to a profile by {@link #migrate}. */
     private static final String PASSWORD = "password";
     private static final String PROFILES = "profiles";
+    /** Absent up to 1.6.0, where turning the password off deleted the profiles. */
+    private static final String PASSWORD_REQUIRED = "password_required";
     private static final String ISOLATE_DEST = "isolate_dest";
     private static final String SAFE_SOCKS = "safe_socks";
     private static final String IPV6_TRAFFIC = "ipv6_traffic";
@@ -52,6 +54,15 @@ final class Prefs {
         if (sp.getInt(SCHEMA, 0) < CURRENT_SCHEMA) {
             migrate(context.getApplicationContext());
         }
+    }
+
+    private Prefs(SharedPreferences sp) {
+        this.sp = sp;
+    }
+
+    /** For tests: settings that need no migration. */
+    static Prefs of(SharedPreferences sp) {
+        return new Prefs(sp);
     }
 
     /*
@@ -138,7 +149,9 @@ final class Prefs {
     }
 
     Snapshot snapshot() {
-        return new Snapshot(getSocksPort(), isHttpEnabled() ? getHttpPort() : 0, Profiles.passwords(getProfiles()),
+        final List<Profiles.Profile> accepted = isPasswordRequired() ? getProfiles()
+                : Collections.<Profiles.Profile>emptyList();
+        return new Snapshot(getSocksPort(), isHttpEnabled() ? getHttpPort() : 0, Profiles.passwords(accepted),
                 isIsolateDest(), isSafeSocks(), isIpv6Traffic(), isUseBridges(), getBridges(), getWebTunnelDns());
     }
 
@@ -170,7 +183,7 @@ final class Prefs {
         sp.edit().putInt(HTTP_PORT, port).apply();
     }
 
-    /** The profiles; none when the proxy takes no password. */
+    /** The profiles, also while no password is required: see {@link #isPasswordRequired}. */
     List<Profiles.Profile> getProfiles() {
         return Profiles.parse(sp.getString(PROFILES, ""));
     }
@@ -179,8 +192,12 @@ final class Prefs {
         sp.edit().putString(PROFILES, Profiles.format(profiles)).apply();
     }
 
+    /**
+     * Whether the proxy takes only the passwords of the profiles.  It never
+     * does without a profile, which is also how 1.1 to 1.6.0 stored "off".
+     */
     boolean isPasswordRequired() {
-        return !getProfiles().isEmpty();
+        return sp.getBoolean(PASSWORD_REQUIRED, true) && !getProfiles().isEmpty();
     }
 
     /** A new profile with a random password; the name must pass Profiles#checkName. */
@@ -199,11 +216,10 @@ final class Prefs {
         setProfiles(Profiles.remove(getProfiles(), name));
     }
 
-    /** Off: no profile, no password.  On: one profile, if there is none. */
+    /** Off: the profiles are kept, for when it is on again.  On: one profile, if there is none. */
     void setPasswordRequired(boolean required, String defaultName) {
-        if (!required) {
-            setProfiles(Collections.<Profiles.Profile>emptyList());
-        } else if (getProfiles().isEmpty()) {
+        sp.edit().putBoolean(PASSWORD_REQUIRED, required).apply();
+        if (required && getProfiles().isEmpty()) {
             addProfile(defaultName);
         }
     }

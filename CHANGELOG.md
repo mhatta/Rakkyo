@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.0 (unreleased)
+
+- Turning "Require a password" off no longer deletes the apps set up in
+  Settings › Apps: they and their passwords are kept, and work again when
+  it is turned back on (#14).
+
 ## 1.6.0 (2026-12-24)
 
 With Orchid 3.5.0.  Orchid 3.4.0 and 3.5.0 come in together.

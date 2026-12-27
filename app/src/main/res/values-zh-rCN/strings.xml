@@ -227,6 +227,7 @@
     <string name="profile_delete_message">%s 将无法再连接。它已打开的连接将被关闭。</string>
     <string name="no_password_title">关闭密码？</string>
     <string name="no_password_message">此设备上的所有应用，包括你没有设置的应用，都将能使用此代理及其线路，并能得知你在使用 Tor。只有当你需要的应用无法发送密码时（例如 Wi-Fi 代理设置）才关闭它。</string>
+    <string name="no_password_kept">此处设置的应用及其密码会保留，重新打开后可继续使用。</string>
     <string name="no_password_confirm">关闭</string>
     <plurals name="password_profiles">
         <item quantity="other">密码：必需，%d 个应用各用各的（用户名可任意填写）</item>
