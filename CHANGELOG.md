@@ -2,6 +2,21 @@
 
 ## 1.7.0 (unreleased)
 
+With Orchid 3.6.0.
+
+### Orchid 3.6.0
+
+- Bridges get 15 seconds to answer, not 5: a slow WebTunnel or obfs4
+  bridge was given up while it was still answering.
+- A server that does not read what it is sent can no longer take all the
+  places of the proxy (256 connections at once).
+- Onion services can be reached by a name with a subdomain
+  ("www.example.onion").
+- Limits on how long a relay may take over a handshake and a directory over
+  an answer; a guard is no longer blamed for a connection that Orchid closed.
+
+### Fixed
+
 - Turning "Require a password" off no longer deletes the apps set up in
   Settings › Apps: they and their passwords are kept, and work again when
   it is turned back on (#14).
