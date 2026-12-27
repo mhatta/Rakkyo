@@ -8,6 +8,10 @@
 - The marks ⚠ for bridges on this device or the local network, and the
   check of WebTunnel servers' names, also know IPv6 addresses that carry a
   local IPv4 address (::192.168.1.1) and 240.0.0.0/4.
+- The puzzles of onion services under attack are solved up to an effort
+  of 2000, not 10000, which a phone could seldom finish in the three
+  minutes it has: the connection was then made without a proof.  Home says
+  while one is being solved.
 
 ## 1.6.0 (2026-12-24)
 

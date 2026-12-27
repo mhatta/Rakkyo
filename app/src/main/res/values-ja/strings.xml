@@ -11,6 +11,7 @@
     <string name="status_connecting">接続を準備中</string>
     <string name="status_connected">接続中</string>
     <string name="status_connected_detail">プロキシを使うアプリの通信は Tor ネットワークを通ります</string>
+    <string name="status_solving_detail">攻撃を受けているオニオンサービスのためにパズルを解いています。数分かかることがあり、電池を使います。</string>
     <string name="status_dormant">休止中</string>
     <string name="status_dormant_detail">次の通信で自動的に再開します</string>
     <string name="status_stopping">停止しています</string>

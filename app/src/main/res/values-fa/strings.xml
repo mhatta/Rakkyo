@@ -11,6 +11,7 @@
     <string name="status_connecting">در حال آماده شدن</string>
     <string name="status_connected">وصل است</string>
     <string name="status_connected_detail">برنامه‌هایی که از پراکسی استفاده می‌کنند از شبکهٔ Tor می‌گذرند</string>
+    <string name="status_solving_detail">در حال حل معمایی برای یک سرویس پیازی که زیر حمله است. ممکن است چند دقیقه طول بکشد و باتری مصرف کند.</string>
     <string name="status_dormant">در حال استراحت</string>
     <string name="status_dormant_detail">با اتصال بعدی بیدار می‌شود</string>
     <string name="status_stopping">در حال توقف</string>

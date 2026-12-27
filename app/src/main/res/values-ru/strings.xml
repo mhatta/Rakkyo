@@ -11,6 +11,7 @@
     <string name="status_connecting">Подготовка</string>
     <string name="status_connected">Подключено</string>
     <string name="status_connected_detail">Приложения, использующие прокси, идут через сеть Tor</string>
+    <string name="status_solving_detail">Решается задача для onion-сервиса, который подвергается атаке. Это может занять несколько минут и расходует батарею.</string>
     <string name="status_dormant">Ожидание</string>
     <string name="status_dormant_detail">Проснётся при следующем соединении</string>
     <string name="status_stopping">Остановка</string>

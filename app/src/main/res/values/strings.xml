@@ -14,6 +14,7 @@
     <string name="status_connecting">Getting ready</string>
     <string name="status_connected">Connected</string>
     <string name="status_connected_detail">Apps that use the proxy go through the Tor network</string>
+    <string name="status_solving_detail">Solving a puzzle for an onion service that is under attack. It can take a few minutes, and uses the battery.</string>
     <string name="status_dormant">Resting</string>
     <string name="status_dormant_detail">Wakes up at the next connection</string>
     <string name="status_stopping">Stopping</string>

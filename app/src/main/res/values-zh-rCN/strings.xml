@@ -11,6 +11,7 @@
     <string name="status_connecting">正在准备</string>
     <string name="status_connected">已连接</string>
     <string name="status_connected_detail">使用此代理的应用经由 Tor 网络通信</string>
+    <string name="status_solving_detail">正在为一个受到攻击的洋葱服务求解谜题。可能需要几分钟，并会消耗电量。</string>
     <string name="status_dormant">休眠中</string>
     <string name="status_dormant_detail">下次有连接时自动唤醒</string>
     <string name="status_stopping">正在停止</string>

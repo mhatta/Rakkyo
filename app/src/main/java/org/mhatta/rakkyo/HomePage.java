@@ -235,7 +235,7 @@ final class HomePage extends MainActivity.Page {
             powerIcon.setColorFilter(activity.getColor(R.color.success));
             powerButton.setContentDescription(activity.getString(R.string.cd_power_disconnect));
             statusTitle.setText(s.dormant ? R.string.status_dormant : R.string.status_connected);
-            statusDetail.setText(s.dormant ? R.string.status_dormant_detail : R.string.status_connected_detail);
+            renderDetail();
             titleColor = R.color.success;
             renderProxy(s);
             break;
@@ -295,6 +295,16 @@ final class HomePage extends MainActivity.Page {
             break;
         }
         statusTitle.setTextColor(activity.getColor(titleColor));
+    }
+
+    /* Below "Connected": also that a puzzle is being solved, which takes time and battery. */
+    private void renderDetail() {
+        final int text = status.dormant ? R.string.status_dormant_detail
+                : controller.isSolvingPuzzle() ? R.string.status_solving_detail : R.string.status_connected_detail;
+        final String now = activity.getString(text);
+        if (!now.contentEquals(statusDetail.getText())) {
+            statusDetail.setText(now);
+        }
     }
 
     private void renderProxy(TorController.Status s) {
@@ -412,6 +422,7 @@ final class HomePage extends MainActivity.Page {
             return;
         }
         renderClock();
+        renderDetail();
         final TrafficInfo t = controller.traffic();
         if (t != null) {
             final Locale locale = Locale.getDefault();
