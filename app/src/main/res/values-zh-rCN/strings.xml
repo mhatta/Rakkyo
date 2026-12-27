@@ -179,7 +179,7 @@
     <string name="licenses_title">许可证</string>
     <string name="no_app_for_link">没有可以打开此链接的应用</string>
     <string name="guide_title">在其他应用中使用</string>
-    <string name="guide_intro">在应用的代理设置中填入以下其中一项。两者都只能从本设备使用。</string>
+    <string name="guide_intro">在应用的代理设置中填入以下其中一项。两者都只能从本设备使用。从 Android 17 起，其他资料（工作资料、私密空间）中的应用无法访问它：请在该资料中也安装 Rakkyo。</string>
     <string name="guide_socks_title">支持 SOCKS5 的应用</string>
     <string name="guide_socks_body">将主机设为 %1$s，端口设为 %2$d。如果有“通过代理解析主机名”的选项，请打开。</string>
     <string name="guide_socks_password">需要密码：用户名可任意填写，密码填入从“设置 › 应用”复制的该应用的密码。</string>

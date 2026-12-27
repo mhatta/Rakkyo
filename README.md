@@ -149,7 +149,9 @@ when a string is not translated.
 
 ## Privacy
 
-- The proxies listen on the loopback address only.
+- The proxies listen on the loopback address only.  From Android 17 on,
+  apps in another profile (a work profile, the private space) cannot
+  reach them: install Rakkyo in that profile too.
 - Nothing about relays, guards or traffic is logged, put in a notification
   or exported to other apps; the service is not exported.  Release builds
   write nothing of Orchid's to logcat.

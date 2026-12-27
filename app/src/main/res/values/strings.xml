@@ -182,7 +182,7 @@
     <string name="licenses_title">Licenses</string>
     <string name="no_app_for_link">No app can open this link</string>
     <string name="guide_title">Using it from other apps</string>
-    <string name="guide_intro">Enter one of these in the app\'s proxy settings. Both can be used only from this device.</string>
+    <string name="guide_intro">Enter one of these in the app\'s proxy settings. Both can be used only from this device. From Android 17 on, an app in another profile (work profile, private space) cannot reach it: install Rakkyo in that profile too.</string>
     <string name="guide_socks_title">Apps that support SOCKS5</string>
     <string name="guide_socks_body">Set the host to %1$s and the port to %2$d. If there is an option to resolve host names through the proxy, turn it on.</string>
     <string name="guide_socks_password">A password is required: enter any user name, and the password of the app, copied from Settings › Apps.</string>

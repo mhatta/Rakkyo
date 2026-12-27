@@ -179,7 +179,7 @@
     <string name="licenses_title">ライセンス</string>
     <string name="no_app_for_link">このリンクを開けるアプリがありません</string>
     <string name="guide_title">ほかのアプリから使う</string>
-    <string name="guide_intro">アプリのプロキシ設定に、次のどちらかを入れます。どちらも、この端末の中からしか使えません。</string>
+    <string name="guide_intro">アプリのプロキシ設定に、次のどちらかを入れます。どちらも、この端末の中からしか使えません。Android 17 からは、別のプロファイル（仕事用プロファイル、プライベート スペース）のアプリからは届きません。そのプロファイルにも Rakkyo を入れてください。</string>
     <string name="guide_socks_title">SOCKS5 に対応したアプリ</string>
     <string name="guide_socks_body">ホスト %1$s、ポート %2$d を設定します。名前の解決をプロキシに任せる設定があれば有効にしてください。</string>
     <string name="guide_socks_password">パスワードが必須です。ユーザ名は自由で、パスワードは設定 › アプリからコピーしてください。</string>

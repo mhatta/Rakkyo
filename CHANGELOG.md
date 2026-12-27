@@ -26,6 +26,11 @@ With Orchid 3.6.0.
   before its release, since Orchid 3.5.0 did not apply them.)
 - Home says when no exit fits the countries chosen.
 
+### Other
+
+- "Using it from other apps" says that from Android 17 on, an app in a
+  work profile or the private space needs Rakkyo installed there too.
+
 ### Fixed
 
 - Turning "Require a password" off no longer deletes the apps set up in
