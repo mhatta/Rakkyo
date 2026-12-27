@@ -30,6 +30,7 @@ final class HomePage extends MainActivity.Page {
     private TorController.Status status;
     private boolean shown;
     private long lastCircuitQuery;
+    private long lastExitQuery;
     private int exitCircuits = -1;
 
     private final View powerButton;
@@ -66,6 +67,7 @@ final class HomePage extends MainActivity.Page {
     private final TextView bridgeText;
     private final View clockCard;
     private final TextView clockText;
+    private final View exitCard;
     /** When the client began to connect (elapsed realtime), or 0. */
     private long startingSince;
 
@@ -120,6 +122,8 @@ final class HomePage extends MainActivity.Page {
         bridgeCard = find(R.id.bridge_card);
         bridgeText = find(R.id.bridge_text);
         find(R.id.bridge_settings_button).setOnClickListener(v -> activity.showTab(MainActivity.TAB_SETTINGS));
+        exitCard = find(R.id.exit_card);
+        find(R.id.exit_settings_button).setOnClickListener(v -> activity.showTab(MainActivity.TAB_SETTINGS));
         clockCard = find(R.id.clock_card);
         clockText = find(R.id.clock_text);
         find(R.id.clock_settings_button).setOnClickListener(v -> openDateSettings());
@@ -215,6 +219,7 @@ final class HomePage extends MainActivity.Page {
         }
         if (!starting && !running) {
             UiUtil.show(clockCard, false);
+            UiUtil.show(exitCard, false);
         }
         UiUtil.show(closePortsButton, s.state == TorController.State.PAUSED);
         UiUtil.show(proxyCard, running);
@@ -416,12 +421,14 @@ final class HomePage extends MainActivity.Page {
         if (status != null && status.state == TorController.State.STARTING) {
             renderBridgeTrouble();
             renderClock();
+            checkExits();
             return;
         }
         if (status == null || status.state != TorController.State.RUNNING) {
             return;
         }
         renderClock();
+        checkExits();
         renderDetail();
         final TrafficInfo t = controller.traffic();
         if (t != null) {
@@ -470,6 +477,19 @@ final class HomePage extends MainActivity.Page {
             clockText.setText(activity.getResources().getQuantityString(
                     hours > 0 ? R.plurals.clock_ahead : R.plurals.clock_behind, Math.abs(hours), Math.abs(hours)));
         }
+    }
+
+    /*
+     * The countries chosen leave no exit: without this, connecting would
+     * just not finish, or every site fail.
+     */
+    private void checkExits() {
+        final long now = SystemClock.elapsedRealtime();
+        if (!shown || lastExitQuery != 0 && now - lastExitQuery < CIRCUITS_INTERVAL) {
+            return;
+        }
+        lastExitQuery = now;
+        controller.noExitFits(none -> UiUtil.show(exitCard, none && status != null && status.isActive()));
     }
 
     private void openDateSettings() {

@@ -342,6 +342,10 @@ final class TorController {
         // service file have nothing to agree on.
         config.setOnionServicePowSolver(powSolver);
         config.setOnionServicePowMaxEffort(PuzzleSolver.MAX_EFFORT);
+        // Orchid reads these whenever it chooses a relay, but circuits
+        // already built stay as they are, so a change needs a reconnect
+        // (needsRestart).  A stream for which no exit fits fails.
+        Countries.apply(config, settings.exitCountries, settings.excludeCountries);
         if (settings.useBridges) {
             config.setUseBridges(true);
             // The platform's certificate authorities, and the server's name
@@ -563,7 +567,8 @@ final class TorController {
 
     /**
      * Apply the current settings to the running client, where it can take
-     * them without a restart: the passwords (profiles), the isolation by
+     * them without a restart (not the countries, which circuits already
+     * built would not follow): the passwords (profiles), the isolation by
      * destination, SafeSocks and IPv6Traffic, which Orchid reads for each
      * new request.
      * The connections of a profile that was removed or given a new
@@ -608,7 +613,8 @@ final class TorController {
                 }
                 setStatus(new Status(s.state, s.percent, s.dormant, s.failure, s.failedPort,
                         new Prefs.Snapshot(old.socksPort, old.httpPort, now.passwords, now.isolateDest,
-                                now.safeSocks, now.ipv6Traffic, old.useBridges, old.bridges, old.webTunnelDns)));
+                                now.safeSocks, now.ipv6Traffic, old.useBridges, old.bridges, old.webTunnelDns,
+                                old.exitCountries, old.excludeCountries)));
             }
         });
     }
@@ -616,6 +622,8 @@ final class TorController {
     /** Whether the client must be restarted to use these settings (after applySettings). */
     static boolean needsRestart(Prefs.Snapshot running, Prefs.Snapshot wanted) {
         return running.socksPort != wanted.socksPort || running.httpPort != wanted.httpPort
+                || !running.exitCountries.equals(wanted.exitCountries)
+                || !running.excludeCountries.equals(wanted.excludeCountries)
                 || running.useBridges != wanted.useBridges
                 || (wanted.useBridges && (!running.bridges.equals(wanted.bridges)
                         || running.webTunnelDns != wanted.webTunnelDns));
@@ -775,6 +783,34 @@ final class TorController {
     /** Whether an onion service's puzzle is being solved.  Cheap; any thread. */
     boolean isSolvingPuzzle() {
         return client != null && powSolver.isSolving();
+    }
+
+    /**
+     * Whether the countries chosen leave no exit at all (see
+     * {@link Countries#noExitFits}), on the main thread; false when no
+     * countries are chosen, no client runs or the relays are not known yet.
+     */
+    void noExitFits(final Callback<Boolean> callback) {
+        final Prefs.Snapshot settings = status.settings;
+        if (settings == null || settings.exitCountries.isEmpty() && settings.excludeCountries.isEmpty()) {
+            callback.onResult(false);
+            return;
+        }
+        query.execute(new Runnable() {
+            public void run() {
+                final TorClient c = client;
+                boolean result = false;
+                if (c != null) {
+                    try {
+                        result = Countries.noExitFits(c.getDirectory().getAllRouters(),
+                                settings.exitCountries, settings.excludeCountries);
+                    } catch (RuntimeException e) {
+                        Log.w(TAG, "Cannot look for exits: " + e);
+                    }
+                }
+                post(callback, result);
+            }
+        });
     }
 
     /** Bytes sent and received, or null when no client runs.  Cheap; any thread. */
