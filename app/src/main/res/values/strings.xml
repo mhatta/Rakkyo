@@ -292,7 +292,7 @@
     <string name="setting_exit_countries">Exit countries</string>
     <string name="setting_exit_countries_summary">Leave the Tor network only from relays in these countries. Fewer exits: your traffic stands out more, sites may see you as someone in that country, and if no exit there allows a destination, it cannot be reached. Onion services are not affected.</string>
     <string name="setting_exclude_countries">Countries to avoid</string>
-    <string name="setting_exclude_countries_summary">Do not choose relays in these countries for any hop of a circuit. Fewer relays to blend in with. Relays that others choose can still be there: the bridges you enter, the ones an onion service names, and the directories of the very first connection.</string>
+    <string name="setting_exclude_countries_summary">Do not choose relays in these countries for any hop of a circuit. Fewer relays to blend in with. Relays that others choose can still be there: the bridges you enter, the ones an onion service names, and the directories of the very first connection. Relays whose country is not known are not chosen either.</string>
     <string name="countries_any">Any</string>
     <string name="countries_none">None</string>
     <string name="countries_clear">Clear</string>

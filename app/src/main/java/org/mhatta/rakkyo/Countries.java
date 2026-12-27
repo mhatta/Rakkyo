@@ -2,6 +2,7 @@ package org.mhatta.rakkyo;
 
 import java.text.Collator;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
@@ -17,9 +18,9 @@ import com.subgraph.orchid.TorConfig;
  * or whose relays Orchid is not to choose (ExcludeNodes), as two-letter
  * codes.  Relays that others choose can still be in the latter: an onion
  * service's introduction points and directories, the bridges, and the
- * directories of the first start.  Orchid matches them against the country of each relay's address
- * in the bundled GeoIP database: the address the relay publishes, which
- * can differ from the one a site sees.
+ * directories of the first start.  Orchid matches them against the country
+ * of each relay's address in the bundled GeoIP database: the address the
+ * relay publishes, which can differ from the one a site sees.
  *
  * <p>Stored as lower-case codes separated by commas, sorted, each once, so
  * that two choices of the same countries compare equal.  Pure Java so that
@@ -28,6 +29,16 @@ import com.subgraph.orchid.TorConfig;
 final class Countries {
     private Countries() {
     }
+
+    /**
+     * What the database says of addresses it knows no country for ("??"),
+     * or only a region ("EU", "AP"), and codes in it that are no country's
+     * now.  None can be chosen, so with countries to avoid, relays there are
+     * left out too: they could be in one of them.  Tor does the same for
+     * "??" (GeoIPExcludeUnknown auto).
+     */
+    static final List<String> UNKNOWN = Collections.unmodifiableList(
+            Arrays.asList("??", "eu", "ap", "uk", "cs", "an"));
 
     /** The codes in a stored value: two ASCII letters each, lower case, sorted, each once. */
     static List<String> parse(String stored) {
@@ -72,7 +83,17 @@ final class Countries {
      */
     static void apply(TorConfig config, List<String> exits, List<String> excluded) {
         config.setExitNodes(nodeFilters(exits));
-        config.setExcludeNodes(nodeFilters(excluded));
+        config.setExcludeNodes(nodeFilters(withUnknown(excluded)));
+    }
+
+    /* Avoid none, or these and the relays that might be there. */
+    private static List<String> withUnknown(List<String> excluded) {
+        if (excluded.isEmpty()) {
+            return excluded;
+        }
+        final List<String> all = new ArrayList<String>(excluded);
+        all.addAll(UNKNOWN);
+        return all;
     }
 
     /**
@@ -81,6 +102,7 @@ final class Countries {
      * relays are not known yet: Orchid needs a relay's descriptor to use it.
      */
     static boolean noExitFits(Collection<Router> relays, List<String> exits, List<String> excluded) {
+        final List<String> avoided = withUnknown(excluded);
         boolean known = false;
         for (Router r : relays) {
             if (!r.isExit() || r.isBadExit() || !r.isRunning() || !r.isValid()) {
@@ -88,7 +110,7 @@ final class Countries {
             }
             known |= r.getCurrentDescriptor() != null;
             final String country = String.valueOf(r.getCountryCode()).toLowerCase(Locale.ROOT);
-            if ((exits.isEmpty() || exits.contains(country)) && !excluded.contains(country)) {
+            if ((exits.isEmpty() || exits.contains(country)) && !avoided.contains(country)) {
                 return false;
             }
         }

@@ -19,10 +19,10 @@ With Orchid 3.6.0.
 
 - Privacy › Exit countries: leave the Tor network only from relays in the
   countries you choose.  Privacy › Countries to avoid: do not choose
-  relays there for any hop.  Neither is set by default; both leave fewer
-  relays to blend in with.  Relays that others choose can still be in a
-  country to avoid: bridges, those an onion service names, and the
-  directories of the very first connection.  (They were taken out of 1.6.0
+  relays there for any hop, nor any whose country is not known.  Neither
+  is set by default; both leave fewer relays to blend in with.  Relays
+  that others choose can still be in a country to avoid: bridges, those an
+  onion service names, and the directories of the very first connection.  (They were taken out of 1.6.0
   before its release, since Orchid 3.5.0 did not apply them.)
 - Home says when no exit fits the countries chosen.
 

@@ -8,6 +8,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -67,6 +68,19 @@ public class CountriesAppliedTest {
         assertEquals(countries("DE", "FR", "JP", "NL"), middles);
     }
 
+    /* A relay that the database cannot place could be in a country to avoid. */
+    @Test
+    public void noRelayOfUnknownCountryWithCountriesToAvoid() throws Exception {
+        final List<Router> more = new ArrayList<Router>(relays);
+        more.add(relay("??", 7, true));
+        more.add(relay("EU", 8, true));
+        final CircuitPathChooser chooser = chooser(more);
+        assertEquals(countries("??", "DE", "EU", "FR", "NL", "US"), exits(chooser));
+        Countries.apply(client.getConfig(), NONE, Countries.parse("us"));
+        assertEquals(countries("DE", "FR", "NL"), exits(chooser));
+        assertTrue(Countries.noExitFits(more, NONE, Countries.parse("de,us,fr,nl")));
+    }
+
     @Test
     public void saysWhenNoExitFits() {
         assertFalse(Countries.noExitFits(relays, NONE, NONE));
@@ -81,6 +95,10 @@ public class CountriesAppliedTest {
 
     /* The path chooser of the client, given these relays. */
     private CircuitPathChooser chooser() throws Exception {
+        return chooser(relays);
+    }
+
+    private CircuitPathChooser chooser(final List<Router> relays) throws Exception {
         final Object paths = field(field(client, "circuitManager").get(client), "pathChooser")
                 .get(field(client, "circuitManager").get(client));
         final Object nodes = field(paths, "nodeChooser").get(paths);

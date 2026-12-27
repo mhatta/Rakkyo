@@ -280,7 +280,7 @@
     <string name="setting_exit_countries">出口国家</string>
     <string name="setting_exit_countries_summary">只从位于这些国家的中继离开 Tor 网络。出口变少会让你的流量更显眼，网站会把你看作该国的人；如果那里没有出口允许某个目标地址，就无法连接。不影响洋葱服务。</string>
     <string name="setting_exclude_countries">避开的国家</string>
-    <string name="setting_exclude_countries_summary">线路的任何一跳都不选择这些国家的中继。可供混入的中继变少。由他人决定的中继仍可能位于这些国家：你输入的网桥、洋葱服务指定的中继，以及首次连接时使用的目录服务器。</string>
+    <string name="setting_exclude_countries_summary">线路的任何一跳都不选择这些国家的中继。可供混入的中继变少。由他人决定的中继仍可能位于这些国家：你输入的网桥、洋葱服务指定的中继，以及首次连接时使用的目录服务器。国家未知的中继也不会被选择。</string>
     <string name="countries_any">不限</string>
     <string name="countries_none">无</string>
     <string name="countries_clear">清除</string>

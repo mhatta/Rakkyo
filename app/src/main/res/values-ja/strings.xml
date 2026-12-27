@@ -280,7 +280,7 @@
     <string name="setting_exit_countries">出口の国</string>
     <string name="setting_exit_countries_summary">これらの国にある中継からだけ Tor ネットワークを出ます。出口が減るので通信が目立ちやすくなり、サイトからはその国の人に見えます。その国の出口がどれも許さない宛先には接続できません。オニオンサービスには影響しません。</string>
     <string name="setting_exclude_countries">避ける国</string>
-    <string name="setting_exclude_countries_summary">回線のどの段にも、これらの国にある中継を選びません。紛れる相手が減ります。ほかの人が決める中継は、これらの国にあっても使うことがあります：入力したブリッジ、オニオンサービスが指定する中継、最初の接続で使うディレクトリです。</string>
+    <string name="setting_exclude_countries_summary">回線のどの段にも、これらの国にある中継を選びません。紛れる相手が減ります。ほかの人が決める中継は、これらの国にあっても使うことがあります：入力したブリッジ、オニオンサービスが指定する中継、最初の接続で使うディレクトリです。国の分からない中継も選びません。</string>
     <string name="countries_any">指定しない</string>
     <string name="countries_none">なし</string>
     <string name="countries_clear">クリア</string>
