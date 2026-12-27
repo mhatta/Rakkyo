@@ -44,6 +44,11 @@ With Orchid 3.6.0.
   minutes it has: the connection was then made without a proof.  Home says
   while one is being solved.
 
+### Known limitations
+
+- The Persian, Russian and Chinese translations, including the new texts,
+  are not yet checked by native speakers.
+
 ## 1.6.0 (2026-12-24)
 
 With Orchid 3.5.0.  Orchid 3.4.0 and 3.5.0 come in together.
