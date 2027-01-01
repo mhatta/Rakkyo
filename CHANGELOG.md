@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.7.0 (unreleased)
+## 1.7.0 (2027-01-01)
 
 With Orchid 3.6.1.  Orchid 3.6.0 and 3.6.1 come in together.
 
