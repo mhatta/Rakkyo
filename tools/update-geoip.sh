@@ -41,3 +41,4 @@ mv "$tmp" "$OUT"
 chmod 644 "$OUT"
 trap - EXIT
 echo "Wrote $OUT ($lines ranges)"
+echo "Now run ./gradlew testDebugUnitTest: CountriesTest checks the country codes"

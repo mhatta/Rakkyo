@@ -31,14 +31,15 @@ final class Countries {
     }
 
     /**
-     * What the database says of addresses it knows no country for ("??"),
-     * or only a region ("EU", "AP"), and codes in it that are no country's
-     * now.  None can be chosen, so with countries to avoid, relays there are
-     * left out too: they could be in one of them.  Tor does the same for
-     * "??" (GeoIPExcludeUnknown auto).
+     * What the database says of addresses it knows no country for ("??",
+     * "ZZ"), or only a region ("EU", "AP"), and codes in it that are no
+     * country's now.  None can be chosen, so with countries to avoid, relays
+     * there are left out too: they could be in one of them.  Tor does the
+     * same for "??" (GeoIPExcludeUnknown auto).  CountriesTest finds new
+     * ones after an update of the database.
      */
     static final List<String> UNKNOWN = Collections.unmodifiableList(
-            Arrays.asList("??", "eu", "ap", "uk", "cs", "an"));
+            Arrays.asList("??", "zz", "eu", "ap", "uk", "cs", "an", "nt"));
 
     /** The codes in a stored value: two ASCII letters each, lower case, sorted, each once. */
     static List<String> parse(String stored) {
