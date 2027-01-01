@@ -16,6 +16,19 @@ With Orchid 3.6.1.  Orchid 3.6.0 and 3.6.1 come in together.
   an answer; a guard is no longer blamed for a connection that Orchid closed.
 - A port that no exit serves no longer makes Orchid build circuits that
   cannot carry it, for an hour after an app asked for it.
+- An onion service or an exit can no longer cut off everything that goes
+  through the same guard with one malformed cell, nor fill the memory with
+  tiny ones.
+- The guards are kept when Android kills the app while it saves them, and
+  while a new list of relays is taken in.  New ones were chosen at times.
+- A bridge that was away at the start is asked again later, while another
+  one works.
+- A site that refuses connections fails after three exits, not after two
+  minutes, and a slow app no longer makes a download stop for good.
+- Connecting works with a list of relays that expired within a day, as when
+  the clock is some hours ahead.  The list is not downloaded again and again
+  then, and relays are not all downloaded anew once a week.
+- More relays are used as exits: those that list the ports they refuse.
 
 ### Settings
 
@@ -24,8 +37,9 @@ With Orchid 3.6.1.  Orchid 3.6.0 and 3.6.1 come in together.
   relays there for any hop, nor any whose country is not known.  Neither
   is set by default; both leave fewer relays to blend in with.  Relays
   that others choose can still be in a country to avoid: bridges, those an
-  onion service names, and the directories of the very first connection.  (They were taken out of 1.6.0
-  before its release, since Orchid 3.5.0 did not apply them.)
+  onion service names, and the directories of the very first connection.
+  (They were taken out of 1.6.0 before its release, since Orchid 3.5.0 did
+  not apply them.)
 - Home says when no exit fits the countries chosen.
 
 ### Other
